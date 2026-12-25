@@ -1,0 +1,459 @@
+﻿@model List<PUC_all.Models.VehicleReminderDto>
+@{
+    ViewData["Title"] = "Send SMS to Vehicles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" />
+    <style>
+        .btn-send-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .btn-send-whatsapp.insurance-btn {
+                background: linear-gradient(135deg, #25D366 0%, #7C3AED 100%);
+            }
+
+            .btn-send-whatsapp:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+                color: white;
+            }
+
+            .btn-send-whatsapp.insurance-btn:hover {
+                box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+            }
+
+            .btn-send-whatsapp:disabled {
+                background: #6c757d;
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+
+                .btn-send-whatsapp:disabled:hover {
+                    transform: none;
+                    box-shadow: none;
+                }
+
+        .page-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+            .page-header h2 {
+                color: var(--dark-blue);
+                font-weight: 700;
+                margin: 0;
+                font-size: 1.75rem;
+            }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal));
+            color: white;
+            border: none;
+            padding: 0.625rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-search:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0, 102, 255, 0.25);
+                color: white;
+            }
+
+        .btn-send-sms {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 0.625rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-send-sms:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(40, 167, 69, 0.25);
+                color: white;
+            }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        table.dataTable thead th {
+            background: var(--primary-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        .badge-status {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-expiring {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .datepicker {
+            border-radius: 8px;
+        }
+
+        /* Type Selector Styling */
+        .type-selector {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .type-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+            .type-option:hover {
+                border-color: var(--primary-blue);
+                background: #f0f8ff;
+            }
+
+            .type-option input[type="radio"] {
+                width: 20px;
+                height: 20px;
+                cursor: pointer;
+            }
+
+            .type-option label {
+                margin: 0;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 1rem;
+                color: #495057;
+            }
+
+            .type-option input[type="radio"]:checked + label {
+                color: var(--primary-blue);
+            }
+
+            .type-option.selected {
+                border-color: var(--primary-blue);
+                background: linear-gradient(135deg, #e3f2fd, #f0f8ff);
+            }
+
+        .type-icon {
+            font-size: 1.5rem;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2><i class="bi bi-send-fill me-2"></i>Send SMS to Vehicles</h2>
+        <p class="text-muted mb-0 mt-2">Search vehicles by date and send SMS reminders</p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="search-card">
+        <form method="post" asp-controller="Home" asp-action="SendSMS" id="smsForm">
+            <!-- Type Selector -->
+            <div class="type-selector">
+                <label class="form-label mb-0">
+                    <i class="bi bi-layers text-primary me-2"></i>Select Type:
+                </label>
+                <div class="type-option @(ViewBag.Type == "puc" ? "selected" : "")" onclick="selectType('puc')">
+                    <input type="radio" name="type" id="typePUC" value="puc"
+                           @(ViewBag.Type == "puc" || string.IsNullOrEmpty(ViewBag.Type) ? "checked" : "") />
+                    <label for="typePUC">
+                        <i class="bi bi-clipboard-check type-icon text-primary"></i>
+                        PUC
+                    </label>
+                </div>
+                <div class="type-option @(ViewBag.Type == "insurance" ? "selected" : "")" onclick="selectType('insurance')">
+                    <input type="radio" name="type" id="typeInsurance" value="insurance"
+                           @(ViewBag.Type == "insurance" ? "checked" : "") />
+                    <label for="typeInsurance">
+                        <i class="bi bi-shield-check type-icon text-success"></i>
+                        Insurance
+                    </label>
+                </div>
+            </div>
+
+            <div class="row align-items-end">
+                <div class="col-md-4 mb-3">
+                    <label for="SearchByDate" class="form-label">
+                        <i class="bi bi-calendar-event text-primary me-1"></i>Select Date
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="SearchByDate"
+                           name="SearchByDate"
+                           value="@ViewBag.SearchDate"
+                           placeholder="dd/mm/yyyy"
+                           readonly
+                           required />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="SearchType" class="form-label">
+                        <i class="bi bi-filter text-primary me-1"></i>Search By
+                    </label>
+                    <select class="form-control" id="SearchType" name="SearchType">
+                        <option value="reminder" selected="@(ViewBag.SearchType == "reminder" ? "selected" : null)">Reminder Date</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <button type="submit" name="action" value="Search" class="btn btn-search">
+                        <i class="bi bi-search me-2"></i>Search
+                    </button>
+                    <a href="@Url.Action("Dashboard", "Home")" class="btn btn-secondary ms-2">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Results Table -->
+    @if (Model != null && Model.Count > 0)
+    {
+        var typeLabel = ViewBag.Type == "insurance" ? "Insurance" : "PUC";
+
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h4>
+                    <i class="bi bi-list-check me-2"></i>
+                    @typeLabel Search Results (@Model.Count vehicles found)
+                </h4>
+                <div class="action-buttons-group">
+                    <form method="post" asp-controller="Home" asp-action="SendSMS" style="display: inline;">
+                        <input type="hidden" name="SearchByDate" value="@ViewBag.SearchDate" />
+                        <input type="hidden" name="SearchType" value="@ViewBag.SearchType" />
+                        <input type="hidden" name="type" value="@ViewBag.Type" />
+                        <button type="submit" name="action" value="SendSMS" class="btn btn-send-sms"
+                                onclick="return confirm('Send SMS to @Model.Count customer(s)?')">
+                            <i class="bi bi-envelope-fill me-2"></i>Send SMS (@Model.Count)
+                        </button>
+                    </form>
+                    <form method="post" asp-controller="Home" asp-action="SendSMS" style="display: inline;">
+                        <input type="hidden" name="SearchByDate" value="@ViewBag.SearchDate" />
+                        <input type="hidden" name="SearchType" value="@ViewBag.SearchType" />
+                        <input type="hidden" name="type" value="@ViewBag.Type" />
+                        <button type="submit" name="action" value="SendWhatsApp" class="btn btn-send-whatsapp"
+                                onclick="return confirm('Send WhatsApp to @Model.Count customer(s)?')">
+                            <i class="bi bi-whatsapp me-2"></i>Send WhatsApp (@Model.Count)
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover" id="vehiclesTable">
+                    <thead>
+                        <tr>
+                            <th>Vehicle No</th>
+                            <th>Mobile No</th>
+                            <th>Start Date</th>
+                            <th>Validity</th>
+                            <th>Reminder Date</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (dynamic item in Model)
+                        {
+                            var statusClass = GetStatusClass(item.EndDate);
+                            var statusText = GetStatusText(item.EndDate);
+
+                            <tr>
+                                <td><strong>@item.VehicleNo</strong></td>
+                                <td>@item.MobileNo</td>
+                                <td>@item.StartDate</td>
+                                <td><span class="badge bg-info">@item.Month months</span></td>
+                                <td>@item.ReminderDate</td>
+                                <td>@item.EndDate</td>
+                                <td><span class="badge-status @statusClass">@statusText</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#SearchByDate').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true,
+                todayHighlight: true,
+                orientation: 'bottom auto'
+            });
+
+            if ($('.alert-success, .alert-danger').length > 0) {
+                setTimeout(function () {
+                    $('.alert-success, .alert-danger').fadeOut('slow', function () {
+                        $(this).remove();
+                    });
+                }, 5000);
+            }
+
+            // DataTable
+            if ($('#vehiclesTable').length > 0) {
+                $('#vehiclesTable').DataTable({
+                    "order": [[2, 'desc']],
+                    "pageLength": 25,
+                    "language": {
+                        "search": "Search:",
+                        "lengthMenu": "Show _MENU_ entries",
+                        "info": "Showing _START_ to _END_ of _TOTAL_ vehicles"
+                    }
+                });
+            }
+        });
+
+        function selectType(type) {
+            // Update radio button
+            if (type === 'puc') {
+                $('#typePUC').prop('checked', true);
+            } else {
+                $('#typeInsurance').prop('checked', true);
+            }
+
+            // Update visual selection
+            $('.type-option').removeClass('selected');
+            if (type === 'puc') {
+                $('.type-option').first().addClass('selected');
+            } else {
+                $('.type-option').last().addClass('selected');
+            }
+        }
+    </script>
+}
+
+@functions {
+    string GetStatusClass(string endDateStr)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(endDateStr))
+                return "status-expired";
+
+            var parts = endDateStr.Split('/');
+
+            if (parts.Length != 3)
+                return "status-expired";
+
+            var endDate = new DateTime(int.Parse(parts[2]), int.Parse(parts[1]), int.Parse(parts[0]));
+
+            if (endDate.Date < DateTime.Now.Date)
+                return "status-expired";
+            else if (endDate.Date <= DateTime.Now.Date.AddDays(7))
+                return "status-expiring";
+            else
+                return "status-active";
+        }
+        catch
+        {
+            return "status-expired";
+        }
+    }
+
+    string GetStatusText(string endDateStr)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(endDateStr))
+                return "Expired";
+
+            var parts = endDateStr.Split('/');
+
+            if (parts.Length != 3)
+                return "Expired";
+
+            var endDate = new DateTime(int.Parse(parts[2]), int.Parse(parts[1]), int.Parse(parts[0]));
+
+            if (endDate.Date < DateTime.Now.Date)
+                return "Expired";
+            else if (endDate.Date <= DateTime.Now.Date.AddDays(7))
+                return "Expiring Soon";
+            else
+                return "Active";
+        }
+        catch
+        {
+            return "Expired";
+        }
+    }
+}

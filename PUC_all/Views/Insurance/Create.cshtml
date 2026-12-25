@@ -1,0 +1,453 @@
+﻿@{
+    ViewData["Title"] = "Add Insurance Policy";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+    <style>
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+            margin-bottom: 2rem;
+        }
+
+            .form-card h4 {
+                color: var(--dark-blue);
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                font-size: 1.4rem;
+                border-bottom: 3px solid var(--primary-blue);
+                padding-bottom: 0.75rem;
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-blue);
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-blue);
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 255, 0.1);
+            }
+
+        .btn-action {
+            padding: 0.7rem 2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            border: none;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal));
+            color: white;
+        }
+
+            .btn-add:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0, 102, 255, 0.3);
+                color: white;
+            }
+
+        .btn-renew {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: white;
+        }
+
+            .btn-renew:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+                color: white;
+            }
+
+        .field-hint {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+        }
+
+            .table-card h4 {
+                color: var(--dark-blue);
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                font-size: 1.3rem;
+            }
+    </style>
+}
+
+<div class="container-fluid">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="form-card">
+        <h4><i class="bi bi-shield-check me-2"></i>Add / Renew Insurance Policy</h4>
+
+        <form id="insuranceForm" method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="ActionType" name="ActionType" value="Add" />
+
+            <div class="row">
+                <!-- REQUIRED: Vehicle Number -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="VehicleNo" class="form-label">
+                        <i class="bi bi-car-front-fill text-primary me-1"></i>Vehicle Number <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control text-uppercase" id="VehicleNo" name="VehicleNo"
+                           placeholder="GJ05AB1234" required autocomplete="off" />
+                    <small class="field-hint">Required - Enter without spaces</small>
+                </div>
+
+                <!-- REQUIRED: Owner Name -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="OwnerName" class="form-label">
+                        <i class="bi bi-person-fill text-primary me-1"></i>Owner Name 
+                    </label>
+                    <input type="text" class="form-control" id="OwnerName" name="OwnerName"
+                           placeholder="Enter owner name"  />
+                </div>
+
+                <!-- REQUIRED: Mobile Number -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="MobileNo" class="form-label">
+                        <i class="bi bi-phone-fill text-primary me-1"></i>Mobile Number 
+                    </label>
+                    <input type="tel" class="form-control" id="MobileNo" name="MobileNo"
+                           placeholder="9876543210" maxlength="10" pattern="[0-9]{10}" />
+                    <small class="field-hint">10-digit mobile number</small>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- OPTIONAL: Insurance Company -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="InsuranceCompany" class="form-label">
+                        <i class="bi bi-building text-primary me-1"></i>Insurance Company
+                    </label>
+                    <select class="form-select" id="InsuranceCompany" name="InsuranceCompany">
+                        <option value="">Select Company</option>
+                        <option value="HDFC ERGO">HDFC ERGO</option>
+                        <option value="ICICI Lombard">ICICI Lombard</option>
+                        <option value="Bajaj Allianz">Bajaj Allianz</option>
+                        <option value="Reliance General">Reliance General</option>
+                        <option value="Tata AIG">Tata AIG</option>
+                        <option value="National Insurance">National Insurance</option>
+                        <option value="New India Assurance">New India Assurance</option>
+                        <option value="United India">United India</option>
+                        <option value="Oriental Insurance">Oriental Insurance</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- OPTIONAL: Policy Number -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="PolicyNumber" class="form-label">
+                        <i class="bi bi-file-text text-primary me-1"></i>Policy Number
+                    </label>
+                    <input type="text" class="form-control" id="PolicyNumber" name="PolicyNumber"
+                           placeholder="Enter policy number" />
+                </div>
+
+                <!-- OPTIONAL: Vehicle Type -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="VehicleType" class="form-label">
+                        <i class="bi bi-truck text-primary me-1"></i>Vehicle Type
+                    </label>
+                    <select class="form-select" id="VehicleType" name="VehicleType">
+                        <option value="">Select Type</option>
+                        <option value="Two Wheeler">Two Wheeler</option>
+                        <option value="Four Wheeler">Four Wheeler</option>
+                        <option value="Commercial">Commercial Vehicle</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label for="StartDate_Display" class="form-label">
+                        <i class="bi bi-calendar-check text-primary me-1"></i>Start Date <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="StartDate_Display"
+                           value="@ViewBag.TodayDate" placeholder="dd-mm-yyyy" required readonly />
+                    <input type="hidden" id="StartDate_Hidden" name="StartDate" value="@ViewBag.TodayDate" />
+                    <small class="field-hint">Click to select date</small>
+                </div>
+
+
+                <!-- OPTIONAL: Policy Term -->
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label for="PolicyTerm" class="form-label">
+                        <i class="bi bi-clock-history text-primary me-1"></i>Policy Term
+                    </label>
+                    <select class="form-select" id="PolicyTerm" name="PolicyTerm">
+                        <option value="">Select Term</option>
+                        <option value="1">1 Year</option>
+                        <option value="3">3 Years</option>
+                    </select>
+                </div>
+
+                <!-- OPTIONAL: Premium Amount -->
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label for="PremiumAmount" class="form-label">
+                        <i class="bi bi-currency-rupee text-primary me-1"></i>Premium Amount
+                    </label>
+                    <input type="number" class="form-control" id="PremiumAmount" name="PremiumAmount"
+                           placeholder="0.00" step="0.01" min="0" />
+                </div>
+
+                <!-- REQUIRED: Reminder Date -->
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label for="ReminderDate_Display" class="form-label">
+                        <i class="bi bi-bell text-primary me-1"></i>Reminder Date <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="ReminderDate_Display" readonly required />
+                    <input type="hidden" id="ReminderDate_Hidden" name="ReminderDate" />
+                    <small class="field-hint">Auto-calculated or enter manually</small>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- REQUIRED: End Date -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <label for="EndDate_Display" class="form-label">
+                        <i class="bi bi-calendar-x text-primary me-1"></i>Expiry Date <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="EndDate_Display" readonly required />
+                    <input type="hidden" id="EndDate_Hidden" name="EndDate" />
+                    <small class="field-hint">Auto-calculated</small>
+                </div>
+            </div>
+
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" id="btnAdd" class="btn btn-action btn-add">
+                    <i class="bi bi-check-circle me-2"></i>Add Policy
+                </button>
+                <button type="submit" id="btnRenew" class="btn btn-action btn-renew" style="display: none;">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Renew Policy
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <h4><i class="bi bi-calendar-check me-2"></i>Today's Added Policies</h4>
+
+        @if (ViewBag.TodayPolicies != null && ((List<object>)ViewBag.TodayPolicies).Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover" id="todayTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vehicle No</th>
+                            <th>Owner Name</th>
+                            <th>Mobile</th>
+                            <th>Company</th>
+                            <th>Start Date</th>
+                            <th>Term</th>
+                            <th>Expiry Date</th>
+                            <th>Premium</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (dynamic item in ViewBag.TodayPolicies)
+                        {
+                            <tr>
+                                <td><strong>@item.VehicleNo</strong></td>
+                                <td>@item.OwnerName</td>
+                                <td>@item.MobileNo</td>
+                                <td>@item.InsuranceCompany</td>
+                                <td>@item.StartDate</td>
+                                <td><span class="badge bg-info">@item.PolicyTerm year(s)</span></td>
+                                <td><span class="badge bg-warning text-dark">@item.EndDate</span></td>
+                                <td>₹@item.PremiumAmount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>No policies added today yet.
+            </div>
+        }
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+
+            // Initialize datepicker for Start Date with dd-mm-yyyy format
+            $('#StartDate_Display').datepicker({
+                dateFormat: 'dd-mm-yy',
+                changeMonth: true,
+                changeYear: true,
+                maxDate: '+1y',
+                minDate: '-1y',
+                onSelect: function(dateText) {
+                    // Update hidden field with ISO format
+                    var parts = dateText.split('-');
+                    var selectedDate = new Date(parts[2], parts[1] - 1, parts[0]);
+                    $('#StartDate_Hidden').val(selectedDate.toISOString());
+
+                    // Recalculate dates if policy term is selected
+                    if ($('#PolicyTerm').val()) {
+                        calculateDates();
+                    }
+                }
+            });
+
+            if ($('.alert-success, .alert-danger').length > 0) {
+                setTimeout(function() {
+                    $('.alert-success, .alert-danger').fadeOut('slow', function() {
+                        $(this).remove();
+                    });
+                }, 5000);
+            }
+
+            $('#todayTable').DataTable({
+                "order": [[0, 'desc']],
+                "pageLength": 10
+            });
+
+            $('#VehicleNo').blur(function() {
+                var vehicleNo = $(this).val().trim();
+                if (vehicleNo !== '') {
+                    checkPolicyExists(vehicleNo);
+                }
+            });
+
+            // Calculate dates when Policy Term changes
+            $('#PolicyTerm').change(function() {
+                calculateDates();
+            });
+
+            // Initialize start date hidden field
+            var startDateStr = $('#StartDate_Display').val();
+            if (startDateStr) {
+                var parts = startDateStr.split('-');
+                var startDate = new Date(parts[2], parts[1] - 1, parts[0]);
+                $('#StartDate_Hidden').val(startDate.toISOString());
+            }
+
+            // Form submission validation
+            $('#insuranceForm').submit(function(e) {
+                var startDate = $('#StartDate_Display').val();
+                var reminderDate = $('#ReminderDate_Display').val();
+                var endDate = $('#EndDate_Display').val();
+
+                if (!startDate || !reminderDate || !endDate) {
+                    e.preventDefault();
+                    alert('Please ensure Start Date, Reminder Date, and Expiry Date are filled in.');
+                    return false;
+                }
+            });
+        });
+
+        function checkPolicyExists(vehicleNo) {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("CheckPolicy", "Insurance")",
+                data: { vehicleNo: vehicleNo },
+                dataType: "json",
+                success: function(result) {
+                    if (result && result.exists === true) {
+                        $('#OwnerName').val(result.ownerName);
+                        $('#MobileNo').val(result.mobileNo);
+                        $('#InsuranceCompany').val(result.insuranceCompany || '');
+                        $('#PolicyNumber').val(result.policyNumber || '');
+                        $('#PremiumAmount').val(result.premiumAmount || '');
+                        $('#VehicleType').val(result.vehicleType || '');
+                        $('#ActionType').val('Renew');
+                        $('#btnAdd').hide();
+                        $('#btnRenew').show();
+                    } else {
+                        $('#ActionType').val('Add');
+                        $('#btnAdd').show();
+                        $('#btnRenew').hide();
+                    }
+                },
+                error: function() {
+                    $('#ActionType').val('Add');
+                    $('#btnAdd').show();
+                    $('#btnRenew').hide();
+                }
+            });
+        }
+
+        function calculateDates() {
+            var startDateStr = $('#StartDate_Display').val();
+            var years = parseInt($('#PolicyTerm').val());
+
+            if (startDateStr && years) {
+                var parts = startDateStr.split('-');
+                var startDate = new Date(parts[2], parts[1] - 1, parts[0]);
+
+                var endDate = new Date(startDate);
+                endDate.setFullYear(endDate.getFullYear() + years);
+                endDate.setDate(endDate.getDate() - 1);
+
+                var reminderDate = new Date(endDate);
+                reminderDate.setDate(reminderDate.getDate() - 5);
+
+                $('#EndDate_Display').val(formatDate(endDate));
+                $('#ReminderDate_Display').val(formatDate(reminderDate));
+
+                $('#StartDate_Hidden').val(startDate.toISOString());
+                $('#ReminderDate_Hidden').val(reminderDate.toISOString());
+                $('#EndDate_Hidden').val(endDate.toISOString());
+            }
+        }
+
+        function formatDate(date) {
+            var day = ('0' + date.getDate()).slice(-2);
+            var month = ('0' + (date.getMonth() + 1)).slice(-2);
+            var year = date.getFullYear();
+            return day + '-' + month + '-' + year;
+        }
+    </script>
+}

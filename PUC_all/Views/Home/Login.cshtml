@@ -1,0 +1,342 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - PUC Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        :root {
+            --primary-blue: #0066FF;
+            --secondary-teal: #00CFC1;
+            --dark-blue: #003366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0066FF 0%, #00CFC1 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                width: 500px;
+                height: 500px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+                top: -250px;
+                right: -250px;
+            }
+
+            body::after {
+                content: '';
+                position: absolute;
+                width: 400px;
+                height: 400px;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+                bottom: -200px;
+                left: -200px;
+            }
+
+        .login-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-teal) 100%);
+            color: white;
+            padding: 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .login-brand {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-left h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .login-left p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .login-illustration {
+            font-size: 10rem;
+            margin: 2rem 0;
+            opacity: 0.9;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @@keyframes float {
+            0%, 100%
+
+        {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+
+        }
+
+        .login-right {
+            padding: 4rem 3rem;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+            .login-header h3 {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--dark-blue);
+                margin-bottom: 0.5rem;
+            }
+
+            .login-header p {
+                color: #6c757d;
+                font-size: 1rem;
+            }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-blue);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            padding: 0.9rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-blue);
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 255, 0.15);
+            }
+
+        .input-group-icon {
+            position: relative;
+        }
+
+            .input-group-icon i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #6c757d;
+                font-size: 1.2rem;
+            }
+
+            .input-group-icon .form-control {
+                padding-left: 3rem;
+            }
+
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-teal) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+            .btn-login:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(0, 102, 255, 0.3);
+            }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-back:hover {
+                color: var(--dark-blue);
+                transform: translateX(-5px);
+            }
+
+        .error-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+            .error-message i {
+                margin-right: 0.5rem;
+                font-size: 1.2rem;
+            }
+
+        @@media (max-width: 768px) {
+            .login-left
+
+        {
+            display: none;
+        }
+
+        .login-right {
+            padding: 3rem 2rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card animate__animated animate__fadeIn">
+            <div class="row g-0">
+                <!-- Left Side - Branding -->
+                <div class="col-lg-5 login-left animate__animated animate__fadeInLeft">
+                    <div class="login-brand">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h2>Welcome Back!</h2>
+                    <p>Login to access your PUC management dashboard and start tracking your customers efficiently.</p>
+                    <div class="login-illustration">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                </div>
+
+                <!-- Right Side - Login Form -->
+                <div class="col-lg-7 login-right animate__animated animate__fadeInRight">
+                    <div class="login-header">
+                        <h3>Login</h3>
+                        <p>Enter your credentials to continue</p>
+                    </div>
+
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="error-message">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>@ViewBag.ErrorMessage</span>
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post" class="needs-validation" novalidate>
+                        <div class="form-group">
+                            <label for="UserName" class="form-label">
+                                <i class="bi bi-person-fill me-1"></i> Username
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-person"></i>
+                                <input type="text" class="form-control" id="UserName" name="UserName"
+                                       placeholder="Enter your username" required autofocus />
+                                <div class="invalid-feedback">Please enter your username.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Password" class="form-label">
+                                <i class="bi bi-lock-fill me-1"></i> Password
+                            </label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" class="form-control" id="Password" name="Password"
+                                       placeholder="Enter your password" required />
+                                <div class="invalid-feedback">Please enter your password.</div>
+                            </div>
+                            <div class="text-end mt-2">  
+                                <a href="@Url.Action("ForgotPassword", "Home")" style="color: var(--primary-blue); text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+                                    Forgot Password?
+                                </a>
+                            </div>
+                        </div>
+
+
+                        <button type="submit" class="btn btn-login">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Dashboard
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <a href="@Url.Action("Index", "Home")" class="btn-back">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+</body>
+</html>

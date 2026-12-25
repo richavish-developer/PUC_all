@@ -1,0 +1,1060 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PUC Management System - Never Lose a Customer Again</title>
+    <!-- Premium Font Combinations -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        :root {
+            --primary-blue: #0066FF;
+            --secondary-teal: #00CFC1;
+            --dark-blue: #003366;
+            --accent-green: #10B981;
+            --light-gray: #F7F9FC;
+            --text-dark: #1F2937;
+            --gradient-1: linear-gradient(135deg, #0066FF 0%, #00CFC1 100%);
+            --gradient-2: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            color: var(--text-dark);
+            background: #FFFFFF;
+            font-weight: 400;
+        }
+
+        /* Typography System */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Modern Navigation with Glass Effect */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 102, 255, 0.1);
+        }
+
+        .navbar-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .btn-login-nav {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--gradient-1);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 102, 255, 0.25);
+        }
+
+            .btn-login-nav:hover {
+                transform: translateY(-3px) scale(1.05);
+                box-shadow: 0 12px 40px rgba(0, 102, 255, 0.4);
+                color: white;
+            }
+
+        /* Hero Section with Particles Effect */
+        .hero-section {
+            background: var(--gradient-1);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 100px 0;
+        }
+
+            .hero-section::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(0,207,193,0.2) 0%, transparent 50%);
+            }
+
+            .hero-section::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                right: 0;
+                height: 200px;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,154.7C384,149,480,107,576,112C672,117,768,171,864,186.7C960,203,1056,181,1152,154.7C1248,128,1344,96,1392,80L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+                background-size: cover;
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title-highlight {
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.95);
+            max-width: 600px;
+            font-weight: 400;
+        }
+        /* Enhanced Final CTA */
+        .final-cta-section {
+            padding: 8rem 0;
+            background: linear-gradient(to bottom, white 0%, var(--light-gray) 100%);
+        }
+
+        .final-cta-box {
+            background: var(--gradient-1);
+            padding: 5rem 4rem;
+            border-radius: 40px;
+            color: white;
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 100px rgba(0,102,255,0.3);
+        }
+
+            .final-cta-box::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -30%;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+                border-radius: 50%;
+            }
+
+            .final-cta-box::after {
+                content: '';
+                position: absolute;
+                bottom: -50%;
+                left: -30%;
+                width: 500px;
+                height: 500px;
+                background: radial-gradient(circle, rgba(0,207,193,0.3) 0%, transparent 70%);
+                border-radius: 50%;
+            }
+
+            .final-cta-box h2 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 3.5rem;
+                font-weight: 900;
+                letter-spacing: -0.03em;
+                position: relative;
+                z-index: 10;
+            }
+
+            .final-cta-box p {
+                font-family: 'Outfit', sans-serif;
+                position: relative;
+                z-index: 10;
+            }
+
+            .final-cta-box a {
+                position: relative;
+                z-index: 10;
+            }
+
+        /* Responsive CTA */
+        @@media (max-width: 768px) {
+            .final-cta-section
+
+        {
+            padding: 5rem 0;
+        }
+
+        .final-cta-box {
+            padding: 3rem 2rem;
+        }
+
+            .final-cta-box h2 {
+                font-size: 2.2rem;
+            }
+
+            .final-cta-box p {
+                font-size: 1rem !important;
+            }
+
+        .d-flex.gap-3 {
+            flex-direction: column;
+        }
+
+        .hero-cta {
+            width: 100%;
+            justify-content: center;
+        }
+
+        }
+
+
+        .hero-cta-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-cta {
+            font-family: 'Space Grotesk', sans-serif;
+            background: white;
+            color: var(--primary-blue);
+            padding: 1.3rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            border-radius: 50px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+            .hero-cta:hover {
+                transform: translateY(-5px) scale(1.02);
+                box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+                color: var(--primary-blue);
+            }
+
+        .hero-cta-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+            .hero-cta-secondary:hover {
+                background: rgba(255,255,255,0.3);
+                color: white;
+            }
+
+        .hero-visual {
+            position: relative;
+        }
+
+        .hero-icon-main {
+            font-size: 22rem;
+            color: rgba(255,255,255,0.15);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: float-slow 5s ease-in-out infinite;
+        }
+
+        .floating-card-1 {
+            top: 10%;
+            right: -10%;
+            animation-delay: 0s;
+        }
+
+        .floating-card-2 {
+            bottom: 20%;
+            left: -10%;
+            animation-delay: 1s;
+        }
+
+        @@keyframes float {
+            0%, 100%
+
+        {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-30px) rotate(5deg);
+        }
+
+        }
+
+        @@keyframes float-slow {
+            0%, 100%
+
+        {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+
+        }
+
+        /* Trust Badge */
+        .trust-badge {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2.5rem;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+            .trust-badge i {
+                font-size: 2rem;
+                color: #FFD700;
+            }
+
+        /* Benefits Section - Modern Cards */
+        .benefits-section {
+            padding: 8rem 0;
+            background: linear-gradient(to bottom, #FFFFFF 0%, #F7F9FC 100%);
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+        }
+
+        .section-title-gradient {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            color: #6B7280;
+            margin-bottom: 5rem;
+            font-weight: 400;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0,102,255,0.1);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .benefit-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: var(--gradient-1);
+                transform: scaleX(0);
+                transition: transform 0.5s;
+            }
+
+            .benefit-card:hover::before {
+                transform: scaleX(1);
+            }
+
+            .benefit-card:hover {
+                transform: translateY(-20px);
+                box-shadow: 0 30px 80px rgba(0,102,255,0.15);
+            }
+
+        .benefit-icon {
+            width: 90px;
+            height: 90px;
+            background: var(--gradient-1);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            font-size: 3rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,102,255,0.3);
+        }
+
+        .benefit-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .benefit-text {
+            font-family: 'Outfit', sans-serif;
+            color: #6B7280;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            font-weight: 400;
+        }
+
+        /* Features Section with Bento Grid */
+        .features-section {
+            padding: 8rem 0;
+            background: var(--light-gray);
+        }
+
+        .feature-item {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            transition: all 0.4s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+            .feature-item:hover {
+                transform: translateX(15px);
+                border-color: var(--secondary-teal);
+                box-shadow: 0 15px 50px rgba(0,207,193,0.15);
+            }
+
+        .feature-icon-small {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            min-width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,102,255,0.1);
+            border-radius: 16px;
+        }
+
+        .feature-item h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: var(--text-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .feature-item p {
+            font-family: 'Outfit', sans-serif;
+            color: #6B7280;
+            line-height: 1.7;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .hero-visual-large {
+            position: relative;
+            height: 500px;
+        }
+
+        .vehicle-illustration {
+            font-size: 25rem;
+            color: var(--secondary-teal);
+            opacity: 0.2;
+            position: absolute;
+            right: -20%;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Stats Section with Glassmorphism */
+        .stats-section {
+            background: var(--gradient-1);
+            color: white;
+            padding: 6rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stats-section::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 50%), radial-gradient(circle at 70% 50%, rgba(0,207,193,0.2) 0%, transparent 50%);
+            }
+
+        .stat-box {
+            text-align: center;
+            padding: 2.5rem;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.4s;
+        }
+
+            .stat-box:hover {
+                background: rgba(255,255,255,0.2);
+                transform: translateY(-10px);
+            }
+
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 5rem;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+        }
+
+        .stat-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        /* Final CTA with 3D Effect */
+        .final-cta-section {
+            padding: 8rem 0;
+            background: white;
+        }
+
+        .final-cta-box {
+            background: var(--gradient-1);
+            padding: 5rem 4rem;
+            border-radius: 40px;
+            color: white;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 100px rgba(0,102,255,0.3);
+        }
+
+            .final-cta-box::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -30%;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+                border-radius: 50%;
+            }
+
+            .final-cta-box h2 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 3.5rem;
+                font-weight: 900;
+                margin-bottom: 1.5rem;
+                letter-spacing: -0.03em;
+            }
+
+            .final-cta-box p {
+                font-family: 'Outfit', sans-serif;
+                font-size: 1.4rem;
+                margin-bottom: 3rem;
+                opacity: 0.95;
+                font-weight: 400;
+            }
+        /* Enhanced Footer Styles */
+        .footer-custom {
+            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+            color: white;
+            padding: 4rem 0 2rem 0;
+            border-top: 3px solid var(--primary-blue);
+        }
+
+            .footer-custom h5 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.2rem;
+                letter-spacing: -0.01em;
+            }
+
+            .footer-custom a:hover {
+                color: var(--secondary-teal) !important;
+            }
+
+            .footer-custom hr {
+                opacity: 0.3;
+            }
+
+        /* Responsive Footer */
+        @@media (max-width: 768px) {
+            .footer-custom
+
+        {
+            padding: 3rem 0 1.5rem 0;
+        }
+
+        .footer-custom .col-lg-4 {
+            margin-bottom: 2rem;
+        }
+
+        .footer-custom .text-lg-start,
+        .footer-custom .text-lg-end {
+            text-align: center !important;
+        }
+
+        }
+
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .hero-title
+
+        {
+            font-size: 2.8rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+
+        .hero-icon-main {
+            font-size: 12rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+        }
+
+        .benefit-card {
+            padding: 2rem;
+        }
+
+        .hero-cta-group {
+            flex-direction: column;
+        }
+
+        }
+        /* Perfect Auto-Fit Logo */
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            padding: 0.75rem 0; /* Controls navbar height */
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 102, 255, 0.1);
+        }
+
+        .navbar-brand {
+            padding: 0;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            height: 100%; /* Fill navbar height */
+        }
+
+        .navbar-logo {
+            height: 55px; 
+            width: auto;
+            max-width: 250px; /* Prevent too wide logos */
+            object-fit: contain;
+            transition: all 0.3s;
+        }
+
+            .navbar-logo:hover {
+                transform: scale(1.05);
+            }
+
+        @@media (max-width: 768px) {
+            .navbar-custom
+
+        {
+            padding: 0.6rem 0;
+        }
+
+        .navbar-logo {
+            height: 45px;
+            max-width: 180px;
+        }
+
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- Modern Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="~/images/MyPuc.jpg" alt="PUC Pro Logo" class="navbar-logo" />
+            </a>
+            <a href="@Url.Action("Login", "Home")" class="btn btn-login-nav">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </a>
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <div class="animate__animated animate__fadeInUp">
+                        <h1 class="hero-title">
+                            Never Lose a Customer to <span class="hero-title-highlight">PUC Expiry</span> Again
+                        </h1>
+                        <p class="hero-subtitle">
+                            Automated reminders, client tracking, and smart retention tools to grow your PUC business by 300%.
+                            Turn one-time customers into lifetime clients with our intelligent management system.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="@Url.Action("Register", "Home")" class="hero-cta">
+                                <i class="bi bi-rocket-takeoff"></i>
+                                Start Growing Your Business
+                            </a>
+                            <a href="#benefits" class="hero-cta hero-cta-secondary">
+                                <i class="bi bi-play-circle"></i>
+                                See How It Works
+                            </a>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="bi bi-patch-check-fill"></i>
+                            <div>
+                                <strong style="display: block;">Trusted by PUC Centers</strong>
+                                <small>85% Customer Return Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 hero-visual">
+                    <div class="animate__animated animate__fadeInRight">
+                        <i class="bi bi-graph-up-arrow hero-icon-main"></i>
+                    </div>
+                    <div class="floating-card floating-card-1 animate__animated animate__fadeIn" style="animation-delay: 0.5s;">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-bell-fill" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                            <div>
+                                <strong style="color: var(--text-dark); display: block;">24 Reminders</strong>
+                                <small style="color: #6B7280;">Sent Today</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card floating-card-2 animate__animated animate__fadeIn" style="animation-delay: 1s;">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-people-fill" style="font-size: 2rem; color: var(--accent-green);"></i>
+                            <div>
+                                <strong style="color: var(--text-dark); display: block;">156 Customers</strong>
+                                <small style="color: #6B7280;">Managed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits-section" id="benefits">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title">
+                    Why PUC Centers <span class="section-title-gradient">Choose Us</span>
+                </h2>
+                <p class="section-subtitle">Real business benefits that impact your bottom line</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp">
+                        <div class="benefit-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <h3 class="benefit-title">Get Your Customers Back</h3>
+                        <p class="benefit-text">SMS reminders 30 days before expiry ensure customers return to YOU, not your competitor. Increase repeat business by 85%.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                        <div class="benefit-icon">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                        <h3 class="benefit-title">Track Every Client Effortlessly</h3>
+                        <p class="benefit-text">Know exactly which customers need renewal this month. No more lost business from manual tracking. See your entire customer pipeline at a glance.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                        <div class="benefit-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <h3 class="benefit-title">Boost Revenue with Insurance Tie-ups</h3>
+                        <p class="benefit-text">Built-in insurance referral tracking helps you earn commissions. Partner with insurance companies and create an additional revenue stream from your existing customers.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                        <div class="benefit-icon">
+                            <i class="bi bi-gear-fill"></i>
+                        </div>
+                        <h3 class="benefit-title">100% Paperless Operations</h3>
+                        <p class="benefit-text">Eliminate notebooks and spreadsheets. Digital records mean zero data loss, instant customer search, and professional service that builds trust.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                        <div class="benefit-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <h3 class="benefit-title">Secure Client Data Separation</h3>
+                        <p class="benefit-text">Each PUC center's data stays completely private and separate. Perfect for managing multiple locations or franchise operations securely.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="benefit-card animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                        <div class="benefit-icon">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                        </div>
+                        <h3 class="benefit-title">Setup in 5 Minutes</h3>
+                        <p class="benefit-text">No complex training needed. Simple, intuitive interface designed specifically for PUC centers. Start managing customers within minutes of signing up.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4">
+                    <h2 class="section-title">Powerful Features Built for <span class="section-title-gradient">Growth</span></h2>
+                    <p class="section-subtitle">Everything you need to scale your PUC business</p>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-small">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h4>Smart Expiry Tracking</h4>
+                            <p>Automatically calculates renewal dates (6 or 12 months) and sends timely reminders so you never miss a customer</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-small">
+                            <i class="bi bi-whatsapp"></i>
+                        </div>
+                        <div>
+                            <h4>WhatsApp & SMS Integration</h4>
+                            <p>Reach customers on their preferred platform with personalized renewal reminders and promotional offers</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-small">
+                            <i class="bi bi-file-earmark-bar-graph"></i>
+                        </div>
+                        <div>
+                            <h4>Business Intelligence Reports</h4>
+                            <p>See which months are busiest, track revenue trends, and identify your most valuable customers instantly</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon-small">
+                            <i class="bi bi-phone"></i>
+                        </div>
+                        <div>
+                            <h4>Mobile Friendly</h4>
+                            <p>Access customer data and add new entries from your phone, tablet, or computer—work from anywhere</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="hero-visual-large">
+                        <i class="bi bi-truck vehicle-illustration"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <span class="stat-number">85%</span>
+                        <span class="stat-label">Customer Return Rate</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <span class="stat-number">3X</span>
+                        <span class="stat-label">Revenue Growth</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <span class="stat-number">100%</span>
+                        <span class="stat-label">Paperless Operations</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">System Availability</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta-section">
+        <div class="container">
+            <div class="final-cta-box">
+                <div style="position: relative; z-index: 10;">
+                    <div class="text-center mb-4">
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.5rem 1.5rem; border-radius: 50px; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.5px;">
+                            <i class="bi bi-star-fill me-2" style="color: #FFD700;"></i>SUBSCRIPTION-BASED SERVICE
+                        </span>
+                    </div>
+
+                    <h2 style="margin-bottom: 1.5rem;">Ready to Transform Your PUC Business?</h2>
+                    <p style="font-size: 1.3rem; margin-bottom: 1rem;">
+                        Join successful PUC centers already using our platform to retain customers, increase revenue, and grow effortlessly
+                    </p>
+                    <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 3rem;">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Professional solution by <strong>Technoviewer</strong> - Trusted by businesses nationwide
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="@Url.Action("Register", "Home")" class="hero-cta">
+                            <i class="bi bi-rocket-takeoff"></i>
+                            Get Started Today
+                        </a>
+                        <a href="mailto:technoviewer21@gmail.com" class="hero-cta hero-cta-secondary">
+                            <i class="bi bi-envelope"></i>
+                            Contact Sales
+                        </a>
+                    </div>
+
+                    <div style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <p style="font-size: 0.95rem; opacity: 0.85; margin: 0;">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Note:</strong> This is a subscription-based service.
+                            For pricing details and enterprise plans, contact us at
+                            <a href="mailto:technoviewer21@gmail.com" style="color: #FFD700; text-decoration: none; font-weight: 600;">
+                                technoviewer21@gmail.com
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <footer class="footer-custom">
+       
+            <div class="row">
+                <div class="col-12 text-center">
+                    <p style="margin-bottom: 0.5rem; color: white; font-weight: 600; font-size: 1rem;">
+                        &copy; 2025 <strong>Technoviewer</strong>. All Rights Reserved.
+                    </p>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 0.875rem; line-height: 1.6; max-width: 800px; margin: 0 auto;">
+                        <i class="bi bi-shield-lock me-1"></i>
+                        This is a subscription-based service provided by Technoviewer.
+                        Clients do not have any rights to modify, reverse engineer, or redistribute this application.
+                        Unauthorized access or tampering is strictly prohibited.
+                    </p>
+                    <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 0.75rem;">
+                        For licensing information and business inquiries, please contact
+                    <a href="mailto:technoviewer21@gmail.com" style="color: var(--secondary-teal); text-decoration: none; font-weight: 600;">
+                        technoviewer21@gmail.com
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

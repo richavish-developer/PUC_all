@@ -1,0 +1,62 @@
+﻿@model List<PUC_all.Models.SmsLog>
+@{
+    ViewData["Title"] = "Failed SMS";
+    var type = ViewBag.Type ?? "puc";
+}
+
+<div class="container-fluid">
+    <div class="dashboard-header">
+        <h1><i class="bi bi-exclamation-triangle me-2"></i>Failed SMS Records</h1>
+        <p>@ViewBag.Branch | Failed Count: @Model.Count</p>
+    </div>
+
+    <div class="mb-3">
+        <a href="@Url.Action("ResendFailedSMS", "Home", new { type })"
+           class="btn btn-danger">
+            <i class="bi bi-arrow-repeat me-2"></i>Retry All Failed (@Model.Count)
+        </a>
+        <a href="@Url.Action("Dashboard", "Home", new { type })"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="table-card">
+        <table class="table table-hover" id="failedSmsTable">
+            <thead>
+                <tr>
+                    <th>Sent Date</th>
+                    <th>Vehicle No</th>
+                    <th>Mobile No</th>
+                    <th>Message</th>
+                    <th>Error Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sms in Model)
+                {
+                    <tr>
+                        <td>@sms.SentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@sms.VehicleNo</td>
+                        <td>@sms.MobileNo</td>
+                        <td>@sms.Message.Substring(0, Math.Min(50, sms.Message.Length))...</td>
+                        <td><span class="badge bg-danger">@sms.Response</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#failedSmsTable').DataTable({
+                "order": [[0, 'desc']],
+                "pageLength": 25
+            });
+        });
+    </script>
+}

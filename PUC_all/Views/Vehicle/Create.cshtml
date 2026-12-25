@@ -1,0 +1,878 @@
+﻿@using PUC_all.Models
+
+@{
+    ViewData["Title"] = "Add Vehicle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1100px;
+        }
+
+        /* Form Card - Reduced Width with Enhanced Border Radius */
+        .form-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px; /* Enhanced border radius */
+            max-width: 500px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #0066FF;
+        }
+
+        /* Single Column Form */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        .form-control,
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 8px; /* Enhanced border radius */
+            transition: border-color 0.15s;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: #0066FF;
+                outline: 0;
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 255, 0.25);
+            }
+
+        #VehicleNo {
+            text-transform: uppercase;
+        }
+
+        .form-control:disabled,
+        .form-control[readonly] {
+            background-color: #e9ecef;
+        }
+
+        .form-text {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        /* Buttons */
+        .btn-group {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px; /* Enhanced border radius */
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #0066FF;
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background-color: #0052cc;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(0, 102, 255, 0.2);
+            }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+            .btn-warning:hover {
+                background-color: #e0a800;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 8px rgba(255, 193, 7, 0.2);
+            }
+
+        /* Table Section - Full Width with Enhanced Border Radius */
+        .table-section {
+            background: white;
+            padding: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px; /* Enhanced border radius */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 14px;
+            border-radius: 8px; /* Enhanced border radius */
+            overflow: hidden;
+        }
+
+            .table thead th {
+                background-color: #0066FF;
+                color: white;
+                font-weight: 600;
+                padding: 12px;
+                border: none;
+            }
+
+                .table thead th:first-child {
+                    border-top-left-radius: 8px;
+                }
+
+                .table thead th:last-child {
+                    border-top-right-radius: 8px;
+                }
+
+            .table tbody td {
+                padding: 10px 12px;
+                border-bottom: 1px solid #dee2e6;
+                vertical-align: middle;
+            }
+
+            .table tbody tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        .badge {
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px; /* Enhanced border radius */
+        }
+
+        .badge-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 13px;
+            margin-right: 5px;
+            border-radius: 6px; /* Enhanced border radius */
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background-color: #ffc107;
+            color: #000;
+            border: none;
+        }
+
+            .btn-edit:hover {
+                background-color: #e0a800;
+                transform: translateY(-1px);
+            }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+        }
+
+            .btn-delete:hover {
+                background-color: #c82333;
+                transform: translateY(-1px);
+            }
+
+        /* Enhanced Alert Styling */
+        .alert {
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px; /* Enhanced border radius */
+            font-size: 14px;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+            .loading-spinner i {
+                font-size: 2rem;
+                animation: spin 1s linear infinite;
+            }
+
+        @@keyframes spin {
+            0%
+
+        {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+
+        }
+
+        /* Enhanced Empty State */
+        .no-data {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .no-data-icon {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+        }
+
+        .no-data-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-data-text {
+            font-size: 0.95rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        /* Modal Enhancements */
+        .modal-content {
+            border-radius: 12px; /* Enhanced border radius */
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            background-color: #0066FF;
+            color: white;
+            border-bottom: none;
+        }
+
+        .modal-footer {
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            border-radius: 8px;
+        }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+            }
+
+        @@media (max-width: 768px) {
+            .container
+
+        {
+            padding: 10px;
+        }
+
+        .form-section {
+            padding: 15px;
+            max-width: 100%;
+        }
+
+        .table-section {
+            padding: 15px;
+        }
+
+        .no-data {
+            padding: 40px 20px;
+        }
+
+        }
+    </style>
+}
+
+<div class="container">
+    <div id="alertContainer"></div>
+
+    <div class="form-section">
+        <h2 class="section-title">Add Vehicle</h2>
+
+        <form id="vehicleForm" method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" id="CustomerId" name="CustomerId" value="0" />
+            <input type="hidden" id="ActionType" name="ActionType" value="Add" />
+
+            <div class="form-group">
+                <label for="VehicleNo" class="form-label">
+                    Vehicle Number <span class="required">*</span>
+                </label>
+                <input type="text" class="form-control" id="VehicleNo" name="VehicleNo"
+                       required autocomplete="off" autofocus/>
+                <small class="form-text">Enter without spaces</small>
+            </div>
+
+            <div class="form-group">
+                <label for="MobileNo" class="form-label">
+                    Mobile Number <span class="required">*</span>
+                </label>
+                <input type="tel" class="form-control" id="MobileNo" name="MobileNo"
+                       maxlength="10" pattern="[0-9]{10}" required/>
+                <small class="form-text">For SMS reminders</small>
+            </div>
+
+            <div class="form-group">
+                <label for="StartDate" class="form-label">
+                    Start Date <span class="required">*</span>
+                </label>
+                <input type="text" class="form-control" id="StartDate" name="StartDate"
+                       value="@ViewBag.TodayDate" required autocomplete="off" />
+                <small class="form-text">Click to select date</small>
+            </div>
+
+            <div class="form-group">
+                <label for="Month" class="form-label">
+                    Validity Period <span class="required">*</span>
+                </label>
+                <select class="form-select" id="Month" name="Month" required>
+                    <option value="">Select Period</option>
+                    <option value="6">6 Months</option>
+                    <option value="12">12 Months (1 Year)</option>
+                </select>
+                <small class="form-text">Certificate validity duration</small>
+            </div>
+
+            <div class="form-group">
+                <label for="ReminderDate" class="form-label">
+                    Reminder Date
+                </label>
+                <input type="text" class="form-control" id="ReminderDate" name="ReminderDate" readonly required />
+                <small class="form-text">Auto-calculated (@ViewBag.ReminderDays days before expiry)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="EndDate" class="form-label">
+                    Expiry Date
+                </label>
+                <input type="text" class="form-control" id="EndDate" name="EndDate" readonly required />
+                <small class="form-text">Auto-calculated based on validity period</small>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" id="btnAdd" class="btn btn-primary">
+                    Add Vehicle
+                </button>
+                <button type="submit" id="btnRenew" class="btn btn-warning" style="display: none;">
+                    Renew Vehicle
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Today's Vehicles Table - Full Width -->
+    <div class="table-section">
+        <h2 class="section-title">Today's Added Vehicles</h2>
+
+        <!-- Loading indicator -->
+        <div id="tableLoading" class="loading-spinner" style="display: none;">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Loading vehicles...</p>
+        </div>
+
+        <!-- Table container -->
+        <div id="tableContainer" style="display: none;">
+            <div class="table-responsive">
+                <table class="table table-hover" id="todayTable">
+                    <thead>
+                        <tr>
+                            <th style="display:none;">ID</th>
+                            <th>Vehicle No</th>
+                            <th>Mobile</th>
+                            <th>Start Date</th>
+                            <th>Validity</th>
+                            <th>Reminder</th>
+                            <th>Expiry</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicleTableBody">
+                        <!-- Rows populated via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Enhanced Empty State -->
+        <div id="noDataMessage" class="no-data" style="display: none;">
+            <div class="no-data-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <h3 class="no-data-title">No Vehicles Added Today</h3>
+            <p class="no-data-text">Start by adding a new vehicle using the form above.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Edit Vehicle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editForm" method="post" asp-action="EditVehicle">
+   
+                <div class="modal-body">
+                    <input type="hidden" id="edit_CustomerId" name="CustomerId" />
+
+                    <div class="form-group">
+                        <label for="edit_VehicleNo" class="form-label">
+                            Vehicle Number <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control text-uppercase" id="edit_VehicleNo" name="VehicleNo" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_MobileNo" class="form-label">
+                            Mobile Number <span class="required">*</span>
+                        </label>
+                        <input type="tel" class="form-control" id="edit_MobileNo" name="MobileNo" maxlength="10" pattern="[0-9]{10}" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_StartDate" class="form-label">
+                            Start Date <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="edit_StartDate" name="StartDate" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_Month" class="form-label">
+                            Validity Period <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="edit_Month" name="Month" required>
+                            <option value="6">6 Months</option>
+                            <option value="12">12 Months</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_ReminderDate" class="form-label">Reminder Date</label>
+                        <input type="text" class="form-control" id="edit_ReminderDate" name="ReminderDate" readonly required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_EndDate" class="form-label">Expiry Date</label>
+                        <input type="text" class="form-control" id="edit_EndDate" name="EndDate" readonly required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        var reminderDays = @ViewBag.ReminderDays ?? 7;
+        var dataTable = null;
+        var alertTimer = null;
+
+        $(document).ready(function() {
+            $('#VehicleNo').focus();
+            loadTodayVehicles();
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                    <text>
+                    showAlert('@TempData["SuccessMessage"]', 'success');
+                    </text>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                    <text>
+                    showAlert('@TempData["ErrorMessage"]', 'danger');
+                    </text>
+            }
+
+            $('#StartDate, #edit_StartDate').datepicker({
+                dateFormat: 'dd/mm/yy',
+                changeMonth: true,
+                changeYear: true,
+                maxDate: '+1y',
+                minDate: '-1y'
+            });
+
+            $('#StartDate').on('change', calculateDates);
+            $('#edit_StartDate').on('change', calculateEditDates);
+            $('#Month').change(calculateDates);
+            $('#edit_Month').change(calculateEditDates);
+
+            $('#VehicleNo').blur(function() {
+                var vehicleNo = $(this).val().trim();
+                if (vehicleNo !== '') checkVehicleExists(vehicleNo);
+            });
+
+            $('#vehicleForm').on('submit', function(e) {
+                e.preventDefault();
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                if (!token) {
+                    alert('Security token expired. Please refresh the page.');
+                    return false;
+                }
+
+                var formData = {
+                    CustomerId: $('#CustomerId').val(),
+                    VehicleNo: $('#VehicleNo').val(),
+                    MobileNo: $('#MobileNo').val(),
+                    StartDate: $('#StartDate').val(),
+                    Month: $('#Month').val(),
+                    ReminderDate: $('#ReminderDate').val(),
+                    EndDate: $('#EndDate').val(),
+                    ActionType: $('#ActionType').val(),
+                    __RequestVerificationToken: token
+                };
+
+                $('#btnAdd, #btnRenew').prop('disabled', true).text('Processing...');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "Vehicle")',
+                    data: formData,
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            showAlert(response.message, 'success');
+                            $('#vehicleForm')[0].reset();
+                            $('#CustomerId').val('0');
+                            $('#ActionType').val('Add');
+                            $('#btnAdd').show().text('Add Vehicle');
+                            $('#btnRenew').hide();
+                            $('#StartDate').val('@ViewBag.TodayDate');
+                            $('#VehicleNo').focus();
+                            loadTodayVehicles();
+                        } else {
+                            showAlert(response.message, 'danger');
+                        }
+
+                        $('#btnAdd').prop('disabled', false).text('Add Vehicle');
+                        $('#btnRenew').prop('disabled', false).text('Renew Vehicle');
+                    },
+                    error: function(xhr) {
+                        showAlert('Error: ' + (xhr.responseJSON?.message || xhr.statusText), 'danger');
+                        $('#btnAdd').prop('disabled', false).text('Add Vehicle');
+                        $('#btnRenew').prop('disabled', false).text('Renew Vehicle');
+                    }
+                });
+            });
+
+            $('#editForm').on('submit', function(e) {
+                e.preventDefault();
+                var formData = $(this).serialize();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("EditVehicle", "Vehicle")',
+                    data: formData,
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            $('#editModal').modal('hide');
+                            showAlert(response.message, 'success');
+                            loadTodayVehicles();
+                        } else {
+                            showAlert(response.message, 'danger');
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('Error: ' + (xhr.responseJSON?.message || xhr.statusText), 'danger');
+                    }
+                });
+            });
+        });
+
+        function showAlert(message, type) {
+            if (alertTimer) {
+                clearTimeout(alertTimer);
+                alertTimer = null;
+            }
+
+            $('#alertContainer').empty().stop(true, true);
+
+            var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+
+            $('#alertContainer').html(alertHtml);
+
+            alertTimer = setTimeout(function() {
+                $('#alertContainer .alert').fadeOut(500, function() {
+                    $(this).remove();
+                    alertTimer = null;
+                });
+            }, 4000);
+
+            $('html, body').animate({ scrollTop: 0 }, 300);
+        }
+
+        function loadTodayVehicles() {
+            $('#tableLoading').show();
+            $('#tableContainer').hide();
+            $('#noDataMessage').hide();
+
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("GetTodayVehiclesAjax", "Vehicle")',
+                dataType: 'json',
+                success: function(response) {
+                    $('#tableLoading').hide();
+
+                    if (response.success && response.vehicles && response.vehicles.length > 0) {
+                        if (dataTable) {
+                            dataTable.destroy();
+                        }
+
+                        var tbody = $('#vehicleTableBody');
+                        tbody.empty();
+
+                        $.each(response.vehicles, function(index, vehicle) {
+                            var row = '<tr>' +
+                                '<td style="display:none;">' + vehicle.customerId + '</td>' +
+                                '<td><strong>' + vehicle.vehicleNo + '</strong></td>' +
+                                '<td>' + vehicle.mobileNo + '</td>' +
+                                '<td>' + vehicle.startDate + '</td>' +
+                                '<td><span class="badge badge-info">' + vehicle.month + ' Months</span></td>' +
+                                '<td>' + vehicle.reminderDate + '</td>' +
+                                '<td><span class="badge badge-warning">' + vehicle.endDate + '</span></td>' +
+                                '<td>' +
+                                '<button type="button" class="btn btn-sm btn-edit" onclick="openEditModal(' + vehicle.customerId + ')">Edit</button>' +
+                                '<button type="button" class="btn btn-sm btn-delete" onclick="deleteVehicle(' + vehicle.customerId + ', \'' + vehicle.vehicleNo + '\')">Delete</button>' +
+                                '</td>' +
+                                '</tr>';
+                            tbody.append(row);
+                        });
+
+                        $('#tableContainer').show();
+
+                        dataTable = $('#todayTable').DataTable({
+                            "order": [[0, 'desc']],
+                            "pageLength": 10,
+                            "columnDefs": [
+                                { "visible": false, "targets": 0 }
+                            ]
+                        });
+                    } else {
+                        $('#noDataMessage').show();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#tableLoading').hide();
+                    console.error('Error loading vehicles:', error);
+                    $('#noDataMessage').html(
+                        '<div class="no-data-icon"><i class="bi bi-exclamation-triangle"></i></div>' +
+                        '<h3 class="no-data-title">Error Loading Data</h3>' +
+                        '<p class="no-data-text">Unable to load vehicles. Please refresh the page and try again.</p>'
+                    ).show();
+                }
+            });
+        }
+
+         function checkVehicleExists(vehicleNo) {
+
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("CheckVehicle", "Vehicle")",
+                data: {
+                    vehicleNo: vehicleNo
+                },
+                dataType: "json",
+                success: function(result) {
+                    if (result && result.exists === true) {
+                        $('#CustomerId').val(result.customerId);
+                        $('#MobileNo').val(result.mobileNo);
+                        $('#VehicleNo').val(result.vehicleNo);
+                        $('#ActionType').val('Renew');
+                        $('#btnAdd').hide();
+                        $('#btnRenew').show();
+
+                        showAlert('Vehicle found! Fill remaining details to renew.', 'info');
+                    } else {
+                        $('#CustomerId').val('0');
+                        $('#ActionType').val('Add');
+                        $('#btnAdd').show();
+                        $('#btnRenew').hide();
+                    }
+                },
+                error: function(xhr) {
+                    console.error('Error checking vehicle:', xhr);
+                    // Reset to Add mode on error
+                    $('#CustomerId').val('0');
+                    $('#ActionType').val('Add');
+                    $('#btnAdd').show();
+                    $('#btnRenew').hide();
+                }
+            });
+        }
+
+
+        function calculateDates() {
+            var startDateStr = $('#StartDate').val();
+            var months = parseInt($('#Month').val());
+
+            if (startDateStr && months) {
+                var parts = startDateStr.split('/');
+                var startDate = new Date(parts[2], parts[1] - 1, parts[0]);
+                var endDate = new Date(startDate);
+                endDate.setMonth(endDate.getMonth() + months);
+                endDate.setDate(endDate.getDate() - 1);
+                var reminderDate = new Date(endDate);
+                reminderDate.setDate(reminderDate.getDate() - reminderDays);
+
+                $('#EndDate').val(formatDate(endDate));
+                $('#ReminderDate').val(formatDate(reminderDate));
+            }
+        }
+
+        function calculateEditDates() {
+            var startDateStr = $('#edit_StartDate').val();
+            var months = parseInt($('#edit_Month').val());
+
+            if (startDateStr && months) {
+                var parts = startDateStr.split('/');
+                var startDate = new Date(parts[2], parts[1] - 1, parts[0]);
+                var endDate = new Date(startDate);
+                endDate.setMonth(endDate.getMonth() + months);
+                endDate.setDate(endDate.getDate() - 1);
+                var reminderDate = new Date(endDate);
+                reminderDate.setDate(reminderDate.getDate() - reminderDays);
+
+                $('#edit_EndDate').val(formatDate(endDate));
+                $('#edit_ReminderDate').val(formatDate(reminderDate));
+            }
+        }
+
+        function formatDate(date) {
+            var day = ('0' + date.getDate()).slice(-2);
+            var month = ('0' + (date.getMonth() + 1)).slice(-2);
+            var year = date.getFullYear();
+            return day + '/' + month + '/' + year;
+        }
+
+        function openEditModal(id) {
+            $.ajax({
+                type: "GET",
+                url: "@Url.Action("Edit", "Vehicle")",
+                data: { id: id },
+                dataType: "json",
+                success: function(result) {
+                    if (result.success) {
+                        var v = result.vehicle;
+                        $('#edit_CustomerId').val(v.customerId);
+                        $('#edit_VehicleNo').val(v.vehicleNo);
+                        $('#edit_MobileNo').val(v.mobileNo);
+                        $('#edit_StartDate').val(v.startDate);
+                        $('#edit_Month').val(v.month);
+                        $('#edit_ReminderDate').val(v.reminderDate);
+                        $('#edit_EndDate').val(v.endDate);
+                        $('#editModal').modal('show');
+                    } else { 
+                        showAlert('Error: ' + result.message, 'danger');
+                    }
+                }
+            });
+        }
+
+          function deleteVehicle(id, vehicleNo) {
+            if (confirm('Delete vehicle ' + vehicleNo + '?')) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("Delete", "Vehicle")",
+                    data: {
+                        id: id
+                    },
+                    dataType: "json",
+                    success: function(result) {
+                        if (result.success) {
+                            showAlert(result.message || 'Vehicle deleted successfully!', 'success');
+                            loadTodayVehicles();
+                        } else {
+                            showAlert('Error: ' + result.message, 'danger');
+                        }
+                    },
+                    error: function(xhr) {
+                        showAlert('Error: ' + (xhr.responseJSON?.message || 'Error deleting vehicle'), 'danger');
+                    }
+                });
+            }
+        }
+
+    </script>
+}

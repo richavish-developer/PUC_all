@@ -1,0 +1,132 @@
+﻿@{
+    ViewData["Title"] = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .report-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            height: 100%;
+            border-left: 5px solid var(--primary-blue);
+            cursor: pointer;
+        }
+
+            .report-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            }
+
+            .report-card.expired {
+                border-left-color: #dc3545;
+            }
+
+            .report-card.insurance {
+                border-left-color: #7C3AED;
+            }
+
+            .report-card.sms {
+                border-left-color: #28a745;
+            }
+
+        .report-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .report-card.expired .report-icon {
+            color: #dc3545;
+        }
+
+        .report-card.insurance .report-icon {
+            color: #7C3AED;
+        }
+
+        .report-card.sms .report-icon {
+            color: #28a745;
+        }
+
+        .report-card h3 {
+            color: var(--dark-blue);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .report-card p {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal));
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 102, 255, 0.2);
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin: 0;
+            }
+    </style>
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="bi bi-graph-up me-2"></i>Reports & Analytics</h1>
+        <p class="mb-0">View detailed reports and insights</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-lg-4 mb-4">
+            <a href="@Url.Action("ExpiredVehicles", "Report")" class="text-decoration-none">
+                <div class="report-card expired">
+                    <i class="bi bi-exclamation-triangle-fill report-icon"></i>
+                    <h3>Expired PUC Vehicles</h3>
+                    <p>View all vehicles with expired PUC certificates</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Click to view report</span>
+                        <i class="bi bi-arrow-right-circle fs-3"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4 mb-4">
+            <a href="@Url.Action("ExpiredInsurance", "Report")" class="text-decoration-none">
+                <div class="report-card insurance">
+                    <i class="bi bi-shield-x report-icon"></i>
+                    <h3>Expired Insurance</h3>
+                    <p>View all vehicles with expired insurance policies</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Click to view report</span>
+                        <i class="bi bi-arrow-right-circle fs-3"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- SMS Logs Report -->
+        <div class="col-md-6 col-lg-4 mb-4">
+            <a href="@Url.Action("SmsLogs", "Report")" class="text-decoration-none">
+                <div class="report-card sms">
+                    <i class="bi bi-envelope-paper-fill report-icon"></i>
+                    <h3>SMS Logs</h3>
+                    <p>View SMS history and delivery status</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Click to view report</span>
+                        <i class="bi bi-arrow-right-circle fs-3"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>

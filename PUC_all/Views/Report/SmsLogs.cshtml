@@ -1,0 +1,400 @@
+﻿@{
+    ViewData["Title"] = "SMS Logs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+    <style>
+        .filter-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+            .filter-card h5 {
+                color: #003366;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                font-size: 1.1rem;
+            }
+
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #28a745;
+        }
+
+            .stat-card.failed {
+                border-left-color: #dc3545;
+            }
+
+            .stat-card h3 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin: 0;
+                color: #003366;
+            }
+
+            .stat-card p {
+                margin: 0;
+                font-weight: 600;
+            }
+
+        .table-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+            .table-card h4 {
+                color: #003366;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                font-size: 1.1rem;
+                border-bottom: 2px solid #28a745;
+                padding-bottom: 0.4rem;
+            }
+
+        table.dataTable thead th {
+            background: #28a745;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .table {
+            font-size: 0.85rem;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+        }
+
+            .loading-spinner i {
+                font-size: 2rem;
+                animation: spin 1s linear infinite;
+            }
+
+        @@keyframes spin {
+            0%
+
+        {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+
+        }
+
+        .btn-filter {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+            .btn-filter:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+                color: white;
+            }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #003366;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .form-control {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .alert-prompt {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            color: #004085;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+   <div class="filter-card">
+    <h5><i class="bi bi-funnel me-2"></i>Filter Message Logs</h5>
+    <div class="row">
+        <div class="col-md-2 mb-3">
+            <label for="logType" class="form-label">Message Type</label>
+            <select class="form-control" id="logType">
+                <option value="sms" selected>SMS</option>
+                <option value="whatsapp">WhatsApp</option>
+            </select>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <label for="fromDate" class="form-label">From Date</label>
+            <input type="text" class="form-control datepicker" id="fromDate" placeholder="dd/mm/yyyy" />
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <label for="toDate" class="form-label">To Date</label>
+            <input type="text" class="form-control datepicker" id="toDate" placeholder="dd/mm/yyyy" />
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label d-block">&nbsp;</label>
+            <button type="button" class="btn btn-filter" onclick="loadSmsLogs()">
+                <i class="bi bi-search me-2"></i>Search
+            </button>
+            <button type="button" class="btn btn-reset" onclick="resetFilters()">
+                <i class="bi bi-x-circle me-2"></i>Clear
+            </button>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Stats Cards -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <h3 id="successCount">-</h3>
+            <p class="text-success">Successful</p>
+        </div>
+        <div class="stat-card failed">
+            <h3 id="failedCount">-</h3>
+            <p class="text-danger">Failed</p>
+        </div>
+        <div class="stat-card">
+            <h3 id="totalCount">-</h3>
+            <p class="text-muted">Total SMS</p>
+        </div>
+    </div>
+
+    <!-- SMS Logs Table -->
+    <div class="table-card">
+        <h4><i class="bi bi-envelope-paper me-2"></i>SMS Logs</h4>
+
+        <!-- Loading indicator -->
+        <div id="tableLoading" class="loading-spinner" style="display: none;">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Loading SMS logs...</p>
+        </div>
+
+        <!-- Initial prompt -->
+        <div id="initialPrompt" class="alert-prompt">
+            <i class="bi bi-search" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+            <h5>Search SMS Logs</h5>
+            <p class="mb-0">Select a date range above and click <strong>Search</strong> to view SMS logs.</p>
+            <p class="mt-2 mb-0"><small>Leave dates empty to view all SMS logs.</small></p>
+        </div>
+
+        <!-- Table container -->
+        <div id="tableContainer" style="display: none;">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm" id="smsTable">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Vehicle No</th>
+                            <th>Mobile No</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="smsTableBody">
+                        <!-- Rows will be populated via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- No data message -->
+        <div id="noDataMessage" class="alert alert-info mb-0" style="display: none;">
+            <i class="bi bi-info-circle me-2"></i>No SMS logs found for the selected date range.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        var dataTable = null;
+
+               $(document).ready(function () {
+            $('.datepicker').datepicker({
+                dateFormat: 'dd/mm/yy',  
+                changeMonth: true,
+                changeYear: true,
+                maxDate: new Date()
+            });
+
+            // Auto-load today's logs on page load
+            loadSmsLogs();
+        });
+
+
+              function loadSmsLogs() {
+            var fromDate = $('#fromDate').val() || '';
+            var toDate = $('#toDate').val() || '';
+            var logType = $('#logType').val() || 'sms';  // ADD THIS
+
+            console.log('Log Type:', logType);
+            console.log('From Date:', fromDate);
+            console.log('To Date:', toDate);
+
+            // Update table header based on type
+            var headerText = logType === 'whatsapp' ? 'WhatsApp Logs' : 'SMS Logs';
+            $('.table-card h4').html('<i class="bi bi-' + (logType === 'whatsapp' ? 'whatsapp' : 'envelope-paper') + ' me-2"></i>' + headerText);
+
+            // Update table header color
+            if (logType === 'whatsapp') {
+                $('table.dataTable thead th').css('background', '#25D366');
+            } else {
+                $('table.dataTable thead th').css('background', '#28a745');
+            }
+
+            $('#initialPrompt').hide();
+            $('#tableLoading').show();
+            $('#tableContainer').hide();
+            $('#noDataMessage').hide();
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("GetSmsLogsAjax", "Report")',
+                data: {
+                    fromDate: fromDate,
+                    toDate: toDate,
+                    logType: logType  // ADD THIS
+                },
+                traditional: true,
+                dataType: 'json',
+                success: function (response) {
+                    console.log('Response:', response);
+
+                    $('#tableLoading').hide();
+
+                    if (response.success && response.logs && response.logs.length > 0) {
+                        $('#successCount').text(response.stats.successCount);
+                        $('#failedCount').text(response.stats.failedCount);
+                        $('#totalCount').text(response.stats.totalCount);
+
+                        if (dataTable) {
+                            dataTable.destroy();
+                        }
+
+                        var tbody = $('#smsTableBody');
+                        tbody.empty();
+
+                        $.each(response.logs, function (index, log) {
+                            var date = new Date(log.sentDate);
+                            var formattedDate = ('0' + date.getDate()).slice(-2) + '-' +
+                                ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+                                date.getFullYear() + ' ' +
+                                ('0' + date.getHours()).slice(-2) + ':' +
+                                ('0' + date.getMinutes()).slice(-2);
+
+                            var statusBadge = log.isSuccess
+                                ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Sent</span>'
+                                : '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Failed</span>';
+
+                            var row = '<tr>' +
+                                '<td>' + formattedDate + '</td>' +
+                                '<td><strong>' + (log.vehicleNo || 'N/A') + '</strong></td>' +
+                                '<td>' + (log.mobileNo || 'N/A') + '</td>' +
+                                '<td><small>' + (log.message || 'N/A') + '</small></td>' +
+                                '<td>' + statusBadge + '</td>' +
+                                '</tr>';
+                            tbody.append(row);
+                        });
+
+                        $('#tableContainer').show();
+
+                        dataTable = $('#smsTable').DataTable({
+                            "order": [[0, 'desc']],
+                            "pageLength": 50,
+                            "language": {
+                                "search": "Search:",
+                                "lengthMenu": "Show _MENU_",
+                                "info": "Showing _START_ to _END_ of _TOTAL_ " + (logType === 'whatsapp' ? 'WhatsApp' : 'SMS') + " logs"
+                            }
+                        });
+                    } else if (response.success && response.logs.length === 0) {
+                        $('#successCount').text('0');
+                        $('#failedCount').text('0');
+                        $('#totalCount').text('0');
+                        $('#noDataMessage').show();
+                    } else {
+                        $('#successCount').text('0');
+                        $('#failedCount').text('0');
+                        $('#totalCount').text('0');
+                        alert(response.message || 'Error loading logs');
+                        $('#initialPrompt').show();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#tableLoading').hide();
+                    console.error('Error loading logs:', error);
+                    alert('Error loading logs. Please try again.');
+                    $('#initialPrompt').show();
+                }
+            });
+        }
+
+
+
+        function resetFilters() {
+            $('#fromDate').val('');
+            $('#toDate').val('');
+            $('#successCount').text('-');
+            $('#failedCount').text('-');
+            $('#totalCount').text('-');
+
+            // Hide all and show initial prompt
+            $('#tableContainer').hide();
+            $('#noDataMessage').hide();
+            $('#initialPrompt').show();
+
+            if (dataTable) {
+                dataTable.destroy();
+                $('#smsTableBody').empty();
+            }
+        }
+    </script>
+}

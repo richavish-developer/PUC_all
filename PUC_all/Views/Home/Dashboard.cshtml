@@ -1,0 +1,820 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Dashboard - " + ViewBag.Branch;
+    var type = ViewBag.Type ?? "puc";
+    var isPuc = type == "puc";
+    var smsSentToday = ViewBag.SMSSentToday ?? false;
+    var smsCountToday = ViewBag.SMSCountToday ?? 0;
+    var whatsappCountToday = ViewBag.WhatsAppCountToday ?? 0; 
+}
+
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <style>
+        .btn-send-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .btn-send-whatsapp.insurance-btn {
+                background: linear-gradient(135deg, #25D366 0%, #7C3AED 100%);
+            }
+
+            .btn-send-whatsapp:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+                color: white;
+            }
+
+            .btn-send-whatsapp.insurance-btn:hover {
+                box-shadow: 0 6px 16px rgba(37, 211, 102, 0.35);
+            }
+
+            .btn-send-whatsapp:disabled {
+                background: #6c757d;
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+
+                .btn-send-whatsapp:disabled:hover {
+                    transform: none;
+                    box-shadow: none;
+                }
+
+        .action-buttons-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        :root {
+            --primary-blue: #0066FF;
+            --secondary-teal: #00CFC1;
+            --dark-blue: #003366;
+            --insurance-purple: #7C3AED;
+            --danger-red: #dc3545;
+            --success-green: #28a745;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-teal) 100%);
+            color: white;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.15);
+        }
+
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+            }
+
+            .dashboard-header p {
+                font-size: 0.875rem;
+                opacity: 0.95;
+            }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+            .loading-spinner i {
+                font-size: 2.5rem;
+                animation: spin 1s linear infinite;
+            }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            gap: 0;
+            background: white;
+            padding: 0.375rem;
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            max-width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.625rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border-radius: 50px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+            .toggle-btn.active-puc {
+                background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal));
+                color: white;
+                box-shadow: 0 4px 12px rgba(0, 102, 255, 0.25);
+            }
+
+            .toggle-btn.active-insurance {
+                background: linear-gradient(135deg, var(--insurance-purple), #a855f7);
+                color: white;
+                box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+            }
+
+            .toggle-btn:hover:not(.active-puc):not(.active-insurance) {
+                background: rgba(0, 102, 255, 0.08);
+                color: var(--primary-blue);
+            }
+
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            border-left: 3px solid var(--primary-blue);
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+            .stats-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                text-decoration: none;
+                color: inherit;
+            }
+
+            .stats-card.insurance-card {
+                border-left-color: var(--insurance-purple);
+            }
+
+            .stats-card.expired-card {
+                border-left-color: var(--danger-red);
+            }
+
+            .stats-card.sms-card {
+                border-left-color: var(--success-green);
+            }
+
+            .stats-card .icon {
+                font-size: 1.5rem;
+                color: var(--primary-blue);
+                margin-bottom: 0.5rem;
+            }
+
+            .stats-card.insurance-card .icon {
+                color: var(--insurance-purple);
+            }
+
+            .stats-card.expired-card .icon {
+                color: var(--danger-red);
+            }
+
+            .stats-card.sms-card .icon {
+                color: var(--success-green);
+            }
+
+            .stats-card h3 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--dark-blue);
+                margin: 0 0 0.15rem 0;
+            }
+
+            .stats-card p {
+                color: #6c757d;
+                margin: 0;
+                font-size: 0.813rem;
+            }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+            .table-card h4 {
+                font-weight: 600;
+                font-size: 1.125rem;
+                color: var(--dark-blue);
+                margin-bottom: 1.25rem;
+            }
+
+        .btn-send-sms {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-teal) 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .btn-send-sms.insurance-btn {
+                background: linear-gradient(135deg, var(--insurance-purple), #a855f7);
+            }
+
+            .btn-send-sms:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0, 102, 255, 0.25);
+                color: white;
+            }
+
+            .btn-send-sms.insurance-btn:hover {
+                box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+            }
+
+            .btn-send-sms:disabled {
+                background: #6c757d;
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+
+                .btn-send-sms:disabled:hover {
+                    transform: none;
+                    box-shadow: none;
+                }
+
+        table.dataTable thead th {
+            background: var(--primary-blue);
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.75rem;
+        }
+
+        .insurance-table thead th {
+            background: var(--insurance-purple) !important;
+        }
+
+        table.dataTable tbody td {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        .alert-custom {
+            border-radius: 8px;
+            padding: 0.875rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.375rem 0.625rem;
+            font-weight: 600;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.625rem;
+            font-size: 0.813rem;
+        }
+
+        .sms-sent-badge {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 1.25rem;
+            }
+
+            .stats-card {
+                margin-bottom: 0.75rem;
+            }
+
+                .stats-card h3 {
+                    font-size: 1.35rem;
+                }
+
+                .stats-card .icon {
+                    font-size: 1.35rem;
+                }
+
+            .table-card {
+                padding: 1rem;
+            }
+
+            .toggle-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+}
+<div class="container-fluid">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-custom alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-custom alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.FailedSMSCount != null && ViewBag.FailedSMSCount > 0)
+    {
+        <div class="alert alert-warning alert-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>@ViewBag.FailedSMSCount</strong> SMS failed to send today.
+            </span>
+            <div>
+                <a href="@Url.Action("FailedSMS", "Home", new { type = type })"
+                   class="btn btn-sm btn-warning me-2">
+                    <i class="bi bi-eye-fill me-1"></i>View Failed
+                </a>
+                <a href="@Url.Action("ResendFailedSMS", "Home", new { type = type })"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Are you sure you want to retry sending @ViewBag.FailedSMSCount failed SMS?');">
+                    <i class="bi bi-arrow-repeat me-1"></i>Retry Failed SMS
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1><i class="bi bi-speedometer2 me-2"></i>Welcome, @ViewBag.Name!</h1>
+        <p class="mb-0"><i class="bi bi-building me-2"></i>@ViewBag.Branch | <i class="bi bi-calendar-check ms-2 me-2"></i>@ViewBag.TodayDate</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-3">
+        <div class="col-lg-4 col-md-6 mb-2">
+            <div class="stats-card @(!isPuc ? "insurance-card" : "")">
+                <i class="bi bi-bell-fill icon"></i>
+                <h3 id="reminderCount">-</h3>
+                <p>Reminders Due Today</p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-2">
+            <div class="stats-card @(!isPuc ? "insurance-card" : "") sms-card">
+                <i class="bi bi-@(smsCountToday > 0 ? "check-circle-fill" : "send-fill") icon"></i>
+                <h3>@smsCountToday</h3>
+                <p>SMS Sent Today</p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-2">
+            <div class="stats-card @(!isPuc ? "insurance-card" : "")" style="border-left-color: #25D366;">
+                <i class="bi bi-whatsapp icon" style="color: #25D366;"></i>
+                <h3>@(ViewBag.WhatsAppCountToday ?? 0)</h3>
+                <p>WhatsApp Sent Today</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toggle Switch -->
+    <div class="toggle-container">
+        <a href="@Url.Action("Dashboard", "Home", new { type = "puc" })"
+           class="toggle-btn @(isPuc ? "active-puc" : "")">
+            <i class="bi bi-car-front-fill"></i>
+            <span>PUC Reminders</span>
+        </a>
+        <a href="@Url.Action("Dashboard", "Home", new { type = "insurance" })"
+           class="toggle-btn @(!isPuc ? "active-insurance" : "")">
+            <i class="bi bi-shield-fill-check"></i>
+            <span>Insurance Reminders</span>
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h4 id="tableTitle">
+                <i class="bi bi-@(isPuc ? "list-ul" : "shield-check") me-2"></i>
+                @(isPuc ? "PUC Vehicles" : "Insurance Policies") Due for Reminder Today
+            </h4>
+            <div id="smsButtonContainer"></div>
+        </div>
+
+        <!-- Loading indicator -->
+        <div id="tableLoading" class="loading-spinner">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Loading dashboard data...</p>
+        </div>
+
+        <!-- Table container -->
+        <div id="tableContainer" style="display: none;">
+            <div class="table-responsive">
+                <table class="table table-hover" id="dataTable">
+                    <thead id="tableHead">
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- No data message -->
+        <div id="noDataMessage" class="alert alert-info text-center" style="display: none;">
+            <i class="bi bi-info-circle me-2"></i>No <span id="noDataType">vehicles</span> with reminders due today.
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal (same as before) -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal)); color: white;">
+                <h5 class="modal-title">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Vehicle Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editForm" method="post" asp-controller="Vehicle" asp-action="EditVehicle">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="returnUrl" name="returnUrl" value="" />
+
+                <div class="modal-body">
+                    <input type="hidden" id="edit_CustomerId" name="CustomerId" />
+                    <input type="hidden" id="edit_StartDate_Hidden" name="StartDate" />
+                    <input type="hidden" id="edit_ReminderDate_Hidden" name="ReminderDate" />
+                    <input type="hidden" id="edit_EndDate_Hidden" name="EndDate" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Vehicle Number *</label>
+                            <input type="text" class="form-control text-uppercase" id="edit_VehicleNo" name="VehicleNo" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mobile Number *</label>
+                            <input type="tel" class="form-control" id="edit_MobileNo" name="MobileNo" maxlength="10" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Date *</label>
+                            <input type="text" class="form-control" id="edit_StartDate_Display" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Validity Period *</label>
+                            <select class="form-control" id="edit_Month" name="Month" required>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Reminder Date</label>
+                            <input type="text" class="form-control" id="edit_ReminderDate_Display" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" class="form-control" id="edit_EndDate_Display" readonly />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary-blue), var(--secondary-teal)); border: none;">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        var dataTable = null;
+        var currentType = '@type';
+        var smsSentToday = @(smsSentToday ? "true" : "false");
+        var smsCountToday = @smsCountToday;
+
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('.alert-success, .alert-danger').fadeOut('slow');
+            }, 5000);
+
+            // Load dashboard data
+            loadDashboardData();
+
+            // Edit modal calculations
+            $('#edit_Month, #edit_StartDate_Display').change(calculateEditDates);
+        });
+
+        function loadDashboardData() {
+            $('#tableLoading').show();
+            $('#tableContainer').hide();
+            $('#noDataMessage').hide();
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("GetDashboardDataAjax", "Home")',
+                data: { type: currentType },
+                dataType: 'json',
+                success: function (response) {
+                    $('#tableLoading').hide();
+
+                    if (response.success && response.data && response.data.length > 0) {
+                        $('#reminderCount').text(response.count);
+
+                        updateSMSButton(response.count);
+
+                        if (dataTable) {
+                            dataTable.destroy();
+                        }
+
+                        // Clear table
+                        $('#tableHead').empty();
+                        $('#tableBody').empty();
+
+                        if (response.type === 'insurance') {
+                            buildInsuranceTable(response.data);
+                        } else {
+                            buildPUCTable(response.data);
+                        }
+
+                        $('#tableContainer').show();
+
+                        // Initialize DataTable
+                        dataTable = $('#dataTable').DataTable({
+                            "order": [[0, 'asc']],
+                            "pageLength": 25
+                        });
+                    } else if (response.success && response.data.length === 0) {
+                        $('#reminderCount').text('0');
+                        $('#noDataType').text(currentType === 'insurance' ? 'insurance policies' : 'vehicles');
+                        $('#noDataMessage').show();
+                    } else {
+                        alert(response.message || 'Error loading dashboard data');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#tableLoading').hide();
+                    console.error('Error loading dashboard:', error);
+                    alert('Error loading dashboard data. Please refresh the page.');
+                }
+            });
+        }
+
+                 function buildPUCTable(data) {
+            var headerHtml = '<tr>' +
+                '<th>Mobile No</th>' +
+                '<th>Vehicle No</th>' +
+                '<th>Start Date</th>' +
+                '<th>Validity</th>' +
+                '<th>Reminder Date</th>' +
+                '<th>End Date</th>' +
+                '<th>Actions</th>' +
+                '</tr>';
+            $('#tableHead').html(headerHtml);
+
+            // Remove insurance-table class
+            $('#dataTable').removeClass('insurance-table');
+
+            var bodyHtml = '';
+            $.each(data, function (index, item) {
+                bodyHtml += '<tr>' +
+                    '<td>' + item.MobileNo + '</td>' +
+                    '<td><strong>' + item.VehicleNo + '</strong></td>' +
+                    '<td>' + item.StartDate + '</td>' +
+                    '<td><span class="badge bg-info">' + item.Month + ' months</span></td>' +
+                    '<td>' + item.ReminderDate + '</td>' +
+                    '<td><span class="badge bg-warning text-dark">' + item.EndDate + '</span></td>' +
+                    '<td>' +
+                    '<button type="button" class="btn btn-sm btn-warning" onclick="openEditModal(' + item.CustomerId + ')" title="Edit">' +
+                    '<i class="bi bi-pencil"></i>' +
+                    '</button> ' +
+                    '<button type="button" class="btn btn-sm btn-danger" onclick="deleteVehicle(' + item.CustomerId + ', \'' + item.VehicleNo + '\')" title="Delete">' +
+                    '<i class="bi bi-trash"></i>' +
+                    '</button>' +
+                    '</td>' +
+                    '</tr>';
+            });
+            $('#tableBody').html(bodyHtml);
+        }
+
+        function buildInsuranceTable(data) {
+            console.log('Building insurance table with data:', data); // Debug line
+
+            var headerHtml = '<tr>' +
+                '<th>Vehicle No</th>' +
+                '<th>Owner Name</th>' +
+                '<th>Mobile No</th>' +
+                '<th>Insurance Company</th>' +
+                '<th>Policy Number</th>' +
+                '<th>Vehicle Type</th>' +
+                '<th>Policy Term</th>' +
+                '<th>Expiry Date</th>' +
+                '<th>Premium</th>' +
+                '<th>Actions</th>' +
+                '</tr>';
+            $('#tableHead').html(headerHtml);
+
+            // Add insurance-table class for purple header
+            $('#dataTable').addClass('insurance-table');
+
+            var bodyHtml = '';
+            $.each(data, function (index, item) {
+                console.log('Insurance item:', item); // Debug line
+
+                bodyHtml += '<tr>' +
+                    '<td><strong>' + (item.VehicleNo || item.vehicleNo || '') + '</strong></td>' +
+                    '<td>' + (item.OwnerName || item.ownerName || '') + '</td>' +
+                    '<td>' + (item.MobileNo || item.mobileNo || '') + '</td>' +
+                    '<td>' + (item.InsuranceCompany || item.insuranceCompany || '') + '</td>' +
+                    '<td>' + (item.PolicyNumber || item.policyNumber || '') + '</td>' +
+                    '<td><span class="badge bg-secondary">' + (item.VehicleType || item.vehicleType || '') + '</span></td>' +
+                    '<td><span class="badge bg-info">' + (item.PolicyTerm || item.policyTerm || 0) + ' year(s)</span></td>' +
+                    '<td><span class="badge bg-warning text-dark">' + (item.EndDate || item.endDate || '') + '</span></td>' +
+                    '<td><strong>₹' + (item.PremiumAmount || item.premiumAmount || 0) + '</strong></td>' +
+                    '<td>' +
+                    '<button type="button" class="btn btn-sm btn-warning" onclick="openInsuranceEditModal(' + (item.InsuranceId || item.insuranceId) + ')" title="Edit">' +
+                    '<i class="bi bi-pencil"></i>' +
+                    '</button> ' +
+                    '<button type="button" class="btn btn-sm btn-danger" onclick="deleteInsurance(' + (item.InsuranceId || item.insuranceId) + ', \'' + (item.VehicleNo || item.vehicleNo) + '\')" title="Delete">' +
+                    '<i class="bi bi-trash"></i>' +
+                    '</button>' +
+                    '</td>' +
+                    '</tr>';
+            });
+            $('#tableBody').html(bodyHtml);
+        }
+
+
+              function updateSMSButton(count) {
+            var buttonHtml = '';
+            if (count > 0) {
+                var btnClass = currentType === 'insurance' ? 'insurance-btn' : '';
+
+                buttonHtml = '<div class="action-buttons-group">' +
+                    '<a href="@Url.Action("SendSMSNow", "Home")?type=' + currentType + '" ' +
+                    'class="btn btn-send-sms ' + btnClass + '" ' +
+                    'onclick="return confirm(\'Send SMS to ' + count + ' customer(s)?\')">' +
+                    '<i class="bi bi-envelope-fill me-2"></i>Send SMS (' + count + ')' +
+                    '</a>' +
+                    '<a href="@Url.Action("SendWhatsAppNow", "Home")?type=' + currentType + '" ' +
+                    'class="btn btn-send-whatsapp ' + btnClass + '" ' +
+                    'onclick="return confirm(\'Send WhatsApp to ' + count + ' customer(s)?\')">' +
+                    '<i class="bi bi-whatsapp me-2"></i>Send WhatsApp (' + count + ')' +
+                    '</a>' +
+                    '</div>';
+
+                if (smsSentToday) {
+                    buttonHtml += '<div class="mt-2">' +
+                        '<span class="badge bg-success">' +
+                        '<i class="bi bi-check-circle-fill me-1"></i>SMS already sent today (' + smsCountToday + ' sent)' +
+                        '</span>' +
+                        '</div>';
+                }
+            }
+            $('#smsButtonContainer').html(buttonHtml);
+        }
+
+
+        function openEditModal(id) {
+              $('#returnUrl').val(window.location.pathname + window.location.search);
+
+            $.get("@Url.Action("Edit", "Vehicle")", { id: id }, function (result) {
+                if (result.success) {
+                    var v = result.vehicle;
+                    $('#edit_CustomerId').val(v.customerId);
+                    $('#edit_VehicleNo').val(v.vehicleNo);
+                    $('#edit_MobileNo').val(v.mobileNo);
+                    $('#edit_StartDate_Display').val(v.startDate);
+                    $('#edit_Month').val(v.month);
+                    $('#edit_ReminderDate_Display').val(v.reminderDate);
+                    $('#edit_EndDate_Display').val(v.endDate);
+                    $('#edit_StartDate_Hidden').val(v.startDate);
+                    $('#edit_ReminderDate_Hidden').val(v.reminderDate);
+                    $('#edit_EndDate_Hidden').val(v.endDate);
+                    $('#editModal').modal('show');
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            }).fail(function() {
+                alert('Error loading vehicle data');
+            });
+        }
+
+        function deleteVehicle(id, vehicleNo) {
+            if (confirm('Delete vehicle ' + vehicleNo + '?')) {
+                $.post("@Url.Action("Delete", "Vehicle")", { id: id }, function (result) {
+                    if (result.success) {
+                        loadDashboardData();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                }).fail(function() {
+                    alert('Error deleting vehicle');
+                });
+            }
+        }
+
+        function openInsuranceEditModal(id) {
+            window.location.href = "@Url.Action("Index", "Insurance")";
+        }
+
+        function deleteInsurance(id, vehicleNo) {
+            if (confirm('Delete insurance for ' + vehicleNo + '?')) {
+                $.post("@Url.Action("Delete", "Insurance")", { id: id }, function (result) {
+                    if (result.success) {
+                        loadDashboardData();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                }).fail(function() {
+                    alert('Error deleting insurance');
+                });
+            }
+        }
+
+        function calculateEditDates() {
+            var startDateStr = $('#edit_StartDate_Display').val();
+            var months = parseInt($('#edit_Month').val());
+
+            if (startDateStr && months) {
+                try {
+                    var parts = startDateStr.split(/[\/\-]/);
+                    if (parts.length !== 3) return;
+
+                    var startDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                    if (isNaN(startDate.getTime())) return;
+
+                    var endDate = new Date(startDate);
+                    endDate.setMonth(endDate.getMonth() + months);
+                    endDate.setDate(endDate.getDate() - 1);
+
+                    var reminderDate = new Date(endDate);
+                    reminderDate.setDate(reminderDate.getDate() - 7);
+
+                    $('#edit_EndDate_Display').val(formatDate(endDate));
+                    $('#edit_ReminderDate_Display').val(formatDate(reminderDate));
+                    $('#edit_StartDate_Hidden').val(formatDate(startDate));
+                    $('#edit_ReminderDate_Hidden').val(formatDate(reminderDate));
+                    $('#edit_EndDate_Hidden').val(formatDate(endDate));
+                } catch (e) {
+                    console.error('Error calculating dates:', e);
+                }
+            }
+        }
+
+        function formatDate(date) {
+            var day = ('0' + date.getDate()).slice(-2);
+            var month = ('0' + (date.getMonth() + 1)).slice(-2);
+            var year = date.getFullYear();
+            return day + '/' + month + '/' + year;
+        }
+    </script>
+}

@@ -1,0 +1,717 @@
+﻿@using PUC_all.Helper
+
+@{
+    var userData = UserCookieHelper.GetUserDataFromCookie(Context.Request);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - My PUC</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%230066FF;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%2300CFC1;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='url(%23grad)'/%3E%3Cpath d='M30 45 L45 60 L70 35' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PUC.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+
+    <style>
+        :root {
+            --primary-blue: #0066FF;
+            --secondary-teal: #00CFC1;
+            --dark-blue: #003366;
+            --accent-purple: #7C3AED;
+            --light-bg: #F8FAFC;
+            --text-dark: #1E293B;
+            --gradient-primary: linear-gradient(135deg, #0066FF 0%, #00CFC1 100%);
+            --gradient-dark: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+        }
+
+        @@media (min-width: 992px) {
+            .mobile-menu-navbar {
+                display: none !important;
+            }
+            .mobile-menu-overlay,
+            .mobile-menu-drawer {
+                display: none !important;
+            }
+        }
+
+        @@media (max-width: 991px) {
+            .desktop-nav {
+                display: none !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+     /* ========== ULTRA-COMPACT DESKTOP NAVBAR ========== */
+.navbar-premium {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(0, 102, 255, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 0.15rem 0; /* ✅ ULTRA REDUCED from 0.25rem */
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.navbar-premium.scrolled {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-brand-premium {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem; /* ✅ ULTRA REDUCED from 1.4rem */
+    font-weight: 900;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem; /* ✅ ULTRA REDUCED from 0.4rem */
+    text-decoration: none;
+    letter-spacing: -0.02em;
+}
+
+.navbar-brand-premium i {
+    font-size: 1.4rem; /* ✅ ULTRA REDUCED from 1.6rem */
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-link-premium {
+    color: var(--text-dark) !important;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem !important; /* ✅ ULTRA REDUCED from 0.35rem 0.85rem */
+    border-radius: 6px; /* ✅ ULTRA REDUCED from 8px */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 0 0.1rem; /* ✅ ULTRA REDUCED from 0.15rem */
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem; /* ✅ ULTRA REDUCED from 0.9rem */
+}
+
+.nav-link-premium::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: -1;
+    border-radius: 6px;
+}
+
+.nav-link-premium:hover::before,
+.nav-link-premium.active::before {
+    opacity: 0.1;
+}
+
+.nav-link-premium:hover,
+.nav-link-premium.active {
+    color: var(--primary-blue) !important;
+    transform: translateY(-1px);
+}
+
+.nav-link-premium i {
+    margin-right: 0.3rem; /* ✅ ULTRA REDUCED from 0.4rem */
+    font-size: 0.9rem; /* ✅ ULTRA REDUCED from 1rem */
+}
+
+/* ✅ ULTRA-COMPACT User Profile Card */
+.user-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem; /* ✅ ULTRA REDUCED from 0.5rem */
+    padding: 0.25rem 0.7rem; /* ✅ ULTRA REDUCED from 0.35rem 0.85rem */
+    background: rgba(0, 102, 255, 0.05);
+    border: 1.5px solid rgba(0, 102, 255, 0.1); /* ✅ REDUCED border width */
+    border-radius: 50px;
+    transition: all 0.3s;
+}
+
+.user-profile-card:hover {
+    background: rgba(0, 102, 255, 0.08);
+    border-color: rgba(0, 102, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+.user-avatar {
+    width: 28px; /* ✅ ULTRA REDUCED from 32px */
+    height: 28px; /* ✅ ULTRA REDUCED from 32px */
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.85rem; /* ✅ ULTRA REDUCED from 0.95rem */
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 102, 255, 0.2);
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1; /* ✅ ULTRA REDUCED from 1.2 */
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 0.8rem; /* ✅ ULTRA REDUCED from 0.85rem */
+    color: var(--text-dark);
+}
+
+.user-branch {
+    font-size: 0.65rem; /* ✅ ULTRA REDUCED from 0.7rem */
+    color: #64748B;
+    font-weight: 500;
+}
+
+.btn-logout-premium {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 0.3rem 1rem; /* ✅ ULTRA REDUCED from 0.4rem 1.2rem */
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.8rem; /* ✅ ULTRA REDUCED from 0.85rem */
+    margin-left: 0.6rem; /* ✅ ULTRA REDUCED from 0.75rem */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 6px rgba(0, 102, 255, 0.2);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem; /* ✅ ULTRA REDUCED from 0.4rem */
+}
+
+.btn-logout-premium:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.3);
+    color: white;
+}
+
+.btn-logout-premium i {
+    font-size: 0.9rem; /* ✅ ADDED for smaller icon */
+}
+
+        /* Hide mobile menu on desktop */
+        .mobile-menu-overlay {
+            display: none;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        /* ========== MOBILE MENU ========== */
+        @@media (max-width: 991px) {
+            .desktop-nav {
+                display: none !important;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .mobile-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                animation: fadeIn 0.3s ease;
+            }
+
+            .mobile-menu-overlay.active {
+                display: block;
+            }
+
+            @@keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+
+            .mobile-menu-drawer {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 80%;
+                max-width: 350px;
+                height: 100vh;
+                background: white;
+                z-index: 1001;
+                transition: left 0.3s ease;
+                overflow-y: auto;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .mobile-menu-drawer.active {
+                left: 0;
+            }
+
+            .mobile-menu-header {
+                background: var(--gradient-primary);
+                color: white;
+                padding: 1rem; /* ✅ REDUCED from 1.5rem */
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-radius: 0 0 20px 0;
+            }
+
+            .mobile-menu-title {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.3rem; /* ✅ REDUCED from 1.5rem */
+                font-weight: 900;
+                margin: 0;
+            }
+
+            .mobile-menu-close {
+                background: rgba(255, 255, 255, 0.2);
+                border: none;
+                color: white;
+                font-size: 1.3rem; /* ✅ REDUCED from 1.5rem */
+                width: 36px; /* ✅ REDUCED from 40px */
+                height: 36px; /* ✅ REDUCED from 40px */
+                border-radius: 50%;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s;
+            }
+
+            .mobile-menu-close:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+            .mobile-menu-content {
+                padding: 1rem 0; /* ✅ REDUCED from 1.5rem */
+            }
+
+            .mobile-nav-item {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem; /* ✅ REDUCED from 1rem */
+                padding: 0.75rem 1.25rem; /* ✅ REDUCED from 1rem 1.5rem */
+                color: var(--text-dark);
+                text-decoration: none;
+                transition: all 0.3s;
+                border-left: 4px solid transparent;
+                font-weight: 600;
+                font-size: 0.9rem; /* ✅ ADDED */
+            }
+
+            .mobile-nav-item:hover {
+                background: rgba(0, 102, 255, 0.05);
+                border-left-color: var(--primary-blue);
+                color: var(--primary-blue);
+                transform: translateX(8px);
+            }
+
+            .mobile-nav-item i {
+                font-size: 1.1rem; /* ✅ REDUCED from 1.2rem */
+                color: var(--primary-blue);
+                min-width: 22px; /* ✅ REDUCED from 24px */
+            }
+
+            .mobile-menu-divider {
+                height: 1px;
+                background: rgba(0, 102, 255, 0.1);
+                margin: 0.75rem 0; /* ✅ REDUCED from 1rem */
+            }
+
+            .mobile-user-section {
+                padding: 1.25rem; /* ✅ REDUCED from 1.5rem */
+                background: rgba(0, 102, 255, 0.02);
+                border-top: 1px solid rgba(0, 102, 255, 0.1);
+            }
+
+            .mobile-user-card {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem; /* ✅ REDUCED from 1rem */
+                margin-bottom: 0.85rem; /* ✅ REDUCED from 1rem */
+            }
+
+            .mobile-user-avatar {
+                width: 42px; /* ✅ REDUCED from 50px */
+                height: 42px; /* ✅ REDUCED from 50px */
+                border-radius: 50%;
+                background: var(--gradient-primary);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: 700;
+                font-size: 1.1rem; /* ✅ REDUCED from 1.2rem */
+            }
+
+            .mobile-user-info {
+                flex: 1;
+            }
+
+            .mobile-user-name {
+                font-weight: 700;
+                color: var(--text-dark);
+                margin: 0;
+                font-size: 0.9rem; /* ✅ REDUCED from 0.95rem */
+            }
+
+            .mobile-user-branch {
+                font-size: 0.7rem; /* ✅ REDUCED from 0.75rem */
+                color: #64748B;
+                margin: 0;
+            }
+
+            .mobile-logout-btn {
+                width: 100%;
+                background: var(--gradient-primary);
+                color: white;
+                border: none;
+                padding: 0.65rem 0.85rem; /* ✅ REDUCED from 0.75rem 1rem */
+                border-radius: 8px;
+                font-weight: 700;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.4rem; /* ✅ REDUCED from 0.5rem */
+                transition: all 0.3s;
+                text-decoration: none;
+                font-size: 0.9rem; /* ✅ ADDED */
+            }
+
+            .mobile-logout-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0, 102, 255, 0.3); /* ✅ REDUCED shadow */
+                color: white;
+            }
+
+            .navbar-premium {
+                padding: 0.4rem 0; /* ✅ REDUCED from 0.75rem */
+            }
+
+            .navbar-brand-premium {
+                font-size: 1.3rem; /* ✅ REDUCED from 1.5rem */
+                margin-right: auto;
+            }
+
+            .mobile-toggler-btn {
+                background: var(--gradient-primary);
+                border: none;
+                color: white;
+                width: 40px; /* ✅ REDUCED from 45px */
+                height: 40px; /* ✅ REDUCED from 45px */
+                border-radius: 8px;
+                font-size: 1.2rem; /* ✅ REDUCED from 1.3rem */
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s;
+            }
+
+            .mobile-toggler-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 2px 8px rgba(0, 102, 255, 0.3); /* ✅ REDUCED shadow */
+            }
+        }
+
+        .main-content {
+            min-height: calc(100vh - 200px);
+            padding: 2rem 0; /* ✅ REDUCED from 2.5rem */
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footer-bottom {
+            margin-top: 2rem; /* ✅ REDUCED from 3rem */
+            padding-top: 1.5rem; /* ✅ REDUCED from 2rem */
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-bottom p {
+            color: #94A3B8;
+            margin: 0;
+            font-size: 0.9rem; /* ✅ REDUCED from 0.95rem */
+        }
+
+        .footer-bottom a {
+            color: var(--secondary-teal);
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .footer-bottom a:hover {
+            color: var(--primary-blue);
+        }
+
+        .footer-heart {
+            color: #EF4444;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @@keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px; /* ✅ REDUCED from 10px */
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-blue);
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- DESKTOP NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-premium desktop-nav">
+        <div class="container-fluid">
+            <a class="navbar-brand-premium" href="@Url.Action("Dashboard", "Home")">
+                <i class="bi bi-shield-check-fill"></i>
+                <span>My PUC</span>
+            </a>
+
+            <ul class="navbar-nav me-auto ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link-premium active" asp-controller="Home" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" asp-controller="Vehicle" asp-action="Create">
+                        <i class="bi bi-plus-circle-fill"></i>Add Vehicle
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" asp-controller="Home" asp-action="SendSMS">
+                        <i class="bi bi-send-fill"></i>Send SMS
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" asp-controller="Vehicle" asp-action="Index">
+                        <i class="bi bi-car-front-fill"></i> All Vehicle
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" asp-controller="Insurance" asp-action="Index">
+                        <i class="bi bi-shield-fill"></i>Insurance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link-premium" asp-controller="Report" asp-action="SmsLogs">
+                        <i class="bi bi-graph-up-arrow"></i>Reports
+                    </a>
+                </li>
+            </ul>
+
+            @if (userData != null)
+            {
+                <div class="d-flex align-items-center">
+                    <div class="user-profile-card">
+                        <div class="user-avatar">
+                            @userData.Name?.Substring(0, 1).ToUpper()
+                        </div>
+                        <div class="user-details">
+                            <span class="user-name">@userData.Name</span>
+                            <span class="user-branch">@userData.Branch</span>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("Logout", "Home")" class="btn-logout-premium">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
+            }
+        </div>
+    </nav>
+
+    <!-- MOBILE NAVBAR -->
+    <nav class="navbar-premium mobile-menu-navbar" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem;">
+        <a class="navbar-brand-premium" href="@Url.Action("Dashboard", "Home")">
+            <i class="bi bi-shield-check-fill"></i>
+            <span>My PUC</span>
+        </a>
+        <button class="mobile-toggler-btn" onclick="toggleMobileMenu()">
+            <i class="bi bi-list"></i>
+        </button>
+    </nav>
+
+    <div class="mobile-menu-overlay" id="menuOverlay" onclick="closeMobileMenu()"></div>
+    <div class="mobile-menu-drawer" id="menuDrawer">
+        <div class="mobile-menu-header">
+            <span class="mobile-menu-title">Menu</span>
+            <button class="mobile-menu-close" onclick="closeMobileMenu()">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+
+        <div class="mobile-menu-content">
+            <a href="@Url.Action("Dashboard", "Home")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="@Url.Action("Create", "Vehicle")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Add Vehicle</span>
+            </a>
+            <a href="@Url.Action("SendSMS", "Home")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-send-fill"></i>
+                <span>Send SMS</span>
+            </a>
+            <a href="@Url.Action("Index", "Vehicle")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-car-front-fill"></i>
+                <span>All Vehicles</span>
+            </a>
+            <a href="@Url.Action("Index", "Insurance")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-shield-fill"></i>
+                <span>Insurance</span>
+            </a>
+            <a href="@Url.Action("Index", "Report")" class="mobile-nav-item" onclick="closeMobileMenu()">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Reports</span>
+            </a>
+
+            @if (userData != null)
+            {
+                <div class="mobile-menu-divider"></div>
+                <div class="mobile-user-section">
+                    <div class="mobile-user-card">
+                        <div class="mobile-user-avatar">
+                            @userData.Name?.Substring(0, 1).ToUpper()
+                        </div>
+                        <div class="mobile-user-info">
+                            <p class="mobile-user-name">@userData.Name</p>
+                            <p class="mobile-user-branch">@userData.Branch</p>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("Logout", "Home")" class="mobile-logout-btn" onclick="closeMobileMenu()">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="container-fluid main-content">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-premium">
+        <div class="footer-bottom">
+            <p>
+                &copy; @DateTime.Now.Year <strong>My PUC Management System</strong>. All rights reserved.
+                Technoviewer
+            </p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        $(window).scroll(function() {
+            if ($(this).scrollTop() > 50) {
+                $('.navbar-premium').addClass('scrolled');
+            } else {
+                $('.navbar-premium').removeClass('scrolled');
+            }
+        });
+
+        $('.nav-link-premium').on('click', function() {
+            $('.nav-link-premium').removeClass('active');
+            $(this).addClass('active');
+        });
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('menuDrawer');
+            const overlay = document.getElementById('menuOverlay');
+            drawer.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const drawer = document.getElementById('menuDrawer');
+            const overlay = document.getElementById('menuOverlay');
+            drawer.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        document.getElementById('menuOverlay').addEventListener('click', closeMobileMenu);
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeMobileMenu();
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
